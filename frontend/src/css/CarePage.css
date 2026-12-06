@@ -16,5 +16,5 @@
 }
 
 .care-empty {
-  color: #6b7280;
+  color: var(--color-text-muted);
 }
