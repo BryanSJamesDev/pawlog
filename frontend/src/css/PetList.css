@@ -9,7 +9,7 @@
 
 .pet-card {
   background: #ffffff;
-  border: 1px solid #e3e7f0;
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 20px;
 }
@@ -28,7 +28,7 @@
 
 .pet-card-species {
   background: #eef1fb;
-  color: #243a8a;
+  color: var(--color-primary);
   border-radius: 999px;
   padding: 4px 12px;
   font-size: 0.8rem;
@@ -45,7 +45,7 @@
 }
 
 .pet-card-details dt {
-  color: #6b7280;
+  color: var(--color-text-muted);
 }
 
 .pet-card-details dd {
@@ -59,7 +59,7 @@
 
 .pet-card-actions button {
   background: transparent;
-  border: 1px solid #d5dae6;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 6px 14px;
   cursor: pointer;
@@ -71,5 +71,5 @@
 }
 
 .pet-list-empty {
-  color: #6b7280;
+  color: var(--color-text-muted);
 }

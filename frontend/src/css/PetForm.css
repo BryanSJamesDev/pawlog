@@ -1,6 +1,6 @@
 .pet-form {
   background: #ffffff;
-  border: 1px solid #e3e7f0;
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 24px;
 }
@@ -22,7 +22,7 @@
 .pet-form-field input,
 .pet-form-field select {
   padding: 10px 12px;
-  border: 1px solid #d5dae6;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   font-size: 1rem;
   font-weight: 400;
@@ -35,7 +35,7 @@
 }
 
 .pet-form-save {
-  background: #243a8a;
+  background: var(--color-primary);
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -46,7 +46,7 @@
 
 .pet-form-cancel {
   background: transparent;
-  border: 1px solid #d5dae6;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   padding: 10px 20px;
   cursor: pointer;
