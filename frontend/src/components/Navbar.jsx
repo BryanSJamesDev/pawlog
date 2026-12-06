@@ -3,11 +3,11 @@ import PropTypes from 'prop-types';
 import '../css/Navbar.css';
 
 const LINKS = [
-  { to: '/log', label: 'Log' },
-  { to: '/history', label: 'History' },
-  { to: '/alerts', label: 'Alerts' },
   { to: '/pets', label: 'Pets' },
   { to: '/care', label: 'Care' },
+  { to: '/log', label: 'Log Today' },
+  { to: '/history', label: 'Health History' },
+  { to: '/alerts', label: 'Health Alerts' },
   { to: '/how-to-use', label: 'How to Use' },
 ];
 
