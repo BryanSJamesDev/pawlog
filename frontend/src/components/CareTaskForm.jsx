@@ -69,7 +69,7 @@ function CareTaskForm({ pets, initialTask, onSave, onCancel }) {
         </label>
 
         <label className="care-task-form-field">
-          Due date
+          {repeat === 'none' ? 'Due date' : 'First due date'}
           <input
             type="date"
             value={dueDate}
@@ -79,7 +79,7 @@ function CareTaskForm({ pets, initialTask, onSave, onCancel }) {
         </label>
 
         <label className="care-task-form-field">
-          Repeat
+          Repeat this task
           <select value={repeat} onChange={(e) => setRepeat(e.target.value)}>
             {REPEATS.map((r) => (
               <option key={r.value} value={r.value}>
