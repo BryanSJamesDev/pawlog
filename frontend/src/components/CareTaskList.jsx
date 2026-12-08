@@ -7,9 +7,15 @@ const TYPE_LABELS = {
   vet: 'Vet visit',
 };
 
+function vetText(vet) {
+  const parts = [vet?.name, vet?.phone].filter(Boolean);
+  return parts.length ? `Vet: ${parts.join(', ')}` : '';
+}
+
 function CareTaskList({
   tasks,
   petNames,
+  petVets = {},
   overdue,
   emptyText,
   onDone,
@@ -37,6 +43,9 @@ function CareTaskList({
               {task.dueDate.slice(0, 10)}
               {task.repeat !== 'none' && ` · repeats ${task.repeat}`}
             </p>
+            {vetText(petVets[task.petId]) && (
+              <p className="care-task-meta">{vetText(petVets[task.petId])}</p>
+            )}
           </div>
 
           <div className="care-task-actions">
@@ -79,6 +88,9 @@ CareTaskList.propTypes = {
     }),
   ).isRequired,
   petNames: PropTypes.objectOf(PropTypes.string).isRequired,
+  petVets: PropTypes.objectOf(
+    PropTypes.shape({ name: PropTypes.string, phone: PropTypes.string }),
+  ),
   overdue: PropTypes.bool,
   emptyText: PropTypes.string.isRequired,
   onDone: PropTypes.func.isRequired,

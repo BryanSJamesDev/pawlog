@@ -125,6 +125,9 @@ export default function CarePage() {
   }
 
   const petNames = Object.fromEntries(pets.map((p) => [p._id, p.name]));
+  const petVets = Object.fromEntries(
+    pets.map((p) => [p._id, { name: p.vetName, phone: p.vetPhone }]),
+  );
   const today = todayString();
 
   const overdueTasks = tasks.filter(
@@ -178,6 +181,7 @@ export default function CarePage() {
           <CareTaskList
             tasks={overdueTasks}
             petNames={petNames}
+            petVets={petVets}
             overdue
             emptyText="Nothing overdue. Nice."
             onDone={handleDone}
@@ -191,6 +195,7 @@ export default function CarePage() {
           <CareTaskList
             tasks={upcomingTasks}
             petNames={petNames}
+            petVets={petVets}
             emptyText="No upcoming tasks yet."
             onDone={handleDone}
             onEdit={handleEdit}
@@ -203,6 +208,7 @@ export default function CarePage() {
               <CareTaskList
                 tasks={doneTasks}
                 petNames={petNames}
+                petVets={petVets}
                 emptyText=""
                 onDone={handleDone}
                 onEdit={handleEdit}
