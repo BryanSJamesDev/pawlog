@@ -36,6 +36,26 @@
   cursor: not-allowed;
 }
 
+.alerts-success {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--color-healthy);
+  border-radius: var(--radius);
+  color: var(--color-healthy);
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+}
+
+.alerts-error {
+  background: var(--color-alert-soft);
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--color-alert);
+  border-radius: var(--radius);
+  color: var(--color-alert);
+  font-weight: 600;
+  padding: 1rem 1.5rem;
+}
+
 .insights {
   display: flex;
   flex-direction: column;

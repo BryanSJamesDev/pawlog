@@ -96,27 +96,11 @@ export default function AlertsPage({ onToReviewChange }) {
       setAccuracy(data.accuracy);
       setTrainedOn(data.trainedOn);
 
-      const oldPercent = Math.round(oldAccuracy * 100);
-      const newPercent = Math.round(data.accuracy * 100);
       const answerText = answered === 1 ? '1 answer' : `${answered} answers`;
 
-      if (oldAccuracy === null) {
-        setMessage(
-          `Thanks! PawLog is now trained with your feedback. Accuracy: ${newPercent}%.`,
-        );
-      } else if (newPercent > oldPercent) {
-        setMessage(
-          `Thanks! PawLog learned from your ${answerText}. Accuracy went up from ${oldPercent}% to ${newPercent}%.`,
-        );
-      } else if (newPercent === oldPercent) {
-        setMessage(
-          `Thanks! PawLog learned from your ${answerText}. Accuracy stayed at ${newPercent}%.`,
-        );
-      } else {
-        setMessage(
-          `Thanks! PawLog learned from your ${answerText}. Accuracy changed from ${oldPercent}% to ${newPercent}%.`,
-        );
-      }
+      setMessage(
+        `✓ PawLog learned from your ${answerText}. Here’s what changed for your pets.`,
+      );
     } catch (err) {
       setError(err.message);
     } finally {
