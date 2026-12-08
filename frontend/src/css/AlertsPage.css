@@ -36,6 +36,70 @@
   cursor: not-allowed;
 }
 
+.insights {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.insights h2 {
+  margin: 1rem 0 0;
+}
+
+.insights-learned {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.insight-card {
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+}
+
+.insight-card h3 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+.insight-card p {
+  margin: 0 0 0.5rem;
+}
+
+.insight-card p:last-child {
+  margin-bottom: 0;
+}
+
+.insight-chance strong {
+  font-size: 1.1rem;
+}
+
+.insight-advice {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Color the left edge by level */
+.insight-high {
+  border-left-color: var(--color-alert);
+  background: var(--color-alert-soft);
+}
+
+.insight-high h3 {
+  color: var(--color-alert);
+}
+
+.insight-medium {
+  border-left-color: var(--color-warning);
+}
+
+.insight-low {
+  border-left-color: var(--color-healthy);
+}
+
 /* Phones and small screens */
 @media (max-width: 600px) {
   .alerts-banner {
