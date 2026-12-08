@@ -116,3 +116,38 @@
 .entry-date-note strong {
   color: var(--color-primary);
 }
+
+.entry-required {
+  color: var(--color-alert);
+  font-weight: 700;
+}
+
+.entry-required-note {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}
+
+.entry-field-error {
+  color: var(--color-alert);
+  font-size: 0.85rem;
+  margin: 0.35rem 0 0;
+}
+
+.entry-field input[aria-invalid='true'] {
+  border-color: var(--color-alert);
+  background: var(--color-alert-soft);
+}
+
+.entry-error ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.entry-error p {
+  margin: 0;
+}
+
+.entry-form .entry-error {
+  margin-bottom: 1.5rem;
+}
