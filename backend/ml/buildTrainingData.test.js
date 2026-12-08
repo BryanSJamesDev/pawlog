@@ -147,13 +147,13 @@ test('buildTrainingData works with real seed data and the model learns from it',
 
 // buildTrainingData: boundary inputs
 test('buildTrainingData returns empty lists for no entries', () => {
-  assert.deepEqual(buildTrainingData([]), { X: [], y: [] });
+  assert.deepEqual(buildTrainingData([]), { X: [], y: [], isFeedback: [] });
 });
 
 test('buildTrainingData returns empty lists when nothing is labeled', () => {
   assert.deepEqual(
     buildTrainingData([e('2026-11-01', 2, null), e('2026-11-02', 2, null)]),
-    { X: [], y: [] },
+    { X: [], y: [], isFeedback: [] }
   );
 });
 
@@ -210,4 +210,78 @@ test('buildTrainingData passes up bad entry values from extractFeatures', () => 
     () => buildTrainingData([{ ...e('2026-11-01', 2, true), food: 'lots' }]),
     TypeError,
   );
+});
+
+// ---------- isFeedback ----------
+
+function makeFeedbackEntry(date, needsAttention, fromFeedback) {
+  const entry = {
+    userId: 'user1',
+    petName: 'Jake',
+    date: new Date(date),
+    food: 200,
+    water: 500,
+    activity: 60,
+    weight: 20,
+    symptoms: [],
+    needsAttention,
+  };
+  if (fromFeedback !== undefined) {
+    entry.fromFeedback = fromFeedback;
+  }
+  return entry;
+}
+
+test('buildTrainingData: marks rows that came from user feedback', () => {
+  const entries = [
+    makeFeedbackEntry('2026-12-01', true, true),
+    makeFeedbackEntry('2026-12-02', false),
+    makeFeedbackEntry('2026-12-03', false, true),
+  ];
+  const { isFeedback } = buildTrainingData(entries);
+  assert.deepEqual(isFeedback, [true, false, true]);
+});
+
+test('buildTrainingData: isFeedback lines up with X and y', () => {
+  const entries = [
+    makeFeedbackEntry('2026-12-01', true, true),
+    makeFeedbackEntry('2026-12-02', false),
+  ];
+  const { X, y, isFeedback } = buildTrainingData(entries);
+  assert.equal(isFeedback.length, X.length);
+  assert.equal(isFeedback.length, y.length);
+});
+
+test('buildTrainingData: unlabeled entries are not in isFeedback', () => {
+  const entries = [
+    makeFeedbackEntry('2026-12-01', null, true),
+    makeFeedbackEntry('2026-12-02', true, true),
+  ];
+  const { isFeedback } = buildTrainingData(entries);
+  assert.deepEqual(isFeedback, [true]);
+});
+
+test('buildTrainingData: only a real true counts as feedback', () => {
+  const entries = [
+    makeFeedbackEntry('2026-12-01', true, 'true'),
+    makeFeedbackEntry('2026-12-02', true, 1),
+    makeFeedbackEntry('2026-12-03', true, false),
+    makeFeedbackEntry('2026-12-04', true, null),
+  ];
+  const { isFeedback } = buildTrainingData(entries);
+  assert.deepEqual(isFeedback, [false, false, false, false]);
+});
+
+test('buildTrainingData: no entries gives an empty isFeedback', () => {
+  const { isFeedback } = buildTrainingData([]);
+  assert.deepEqual(isFeedback, []);
+});
+
+test('buildTrainingData: handles many feedback entries', () => {
+  const entries = Array.from({ length: 1000 }, (_, i) =>
+    makeFeedbackEntry(new Date(2024, 0, 1 + i), i % 2 === 0, i % 3 === 0),
+  );
+  const { isFeedback } = buildTrainingData(entries);
+  assert.equal(isFeedback.length, 1000);
+  assert.equal(isFeedback.filter(Boolean).length, 334);
 });

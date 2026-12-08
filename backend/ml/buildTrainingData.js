@@ -7,7 +7,7 @@ export const PAST_WINDOW = 14;
  * Converts saved entries into feature matrices (X) and labels (y) for machine learning training.
  *
  * @param {Array} entries - Array of entry objects from the database
- * @returns {{ X: Array, y: Array }} The feature vectors and corresponding binary labels
+  * @returns {{ X: Array, y: Array, isFeedback: boolean[] }} Features, labels, and which rows came from user feedback
  */
 export function buildTrainingData(entries) {
   // Throw a TypeError if entries isn't an array
@@ -42,6 +42,7 @@ export function buildTrainingData(entries) {
 
   const X = [];
   const y = [];
+  const isFeedback = [];
 
   // Process each pet's entries
   for (const list of petGroups.values()) {
@@ -59,12 +60,13 @@ export function buildTrainingData(entries) {
       if (entry.needsAttention === true || entry.needsAttention === false) {
         X.push(extractFeatures(entry, past));
         y.push(entry.needsAttention ? 1 : 0);
+        isFeedback.push(entry.fromFeedback === true);
       }
       // Note: Entries with null/unreviewed needsAttention are skipped for X/y
       // but remain in 'sorted' so they contribute to 'past' history for subsequent entries.
     }
   }
 
-  // Return X and y
-  return { X, y };
+  // Return X and y and isFeedback
+  return { X, y, isFeedback };
 }

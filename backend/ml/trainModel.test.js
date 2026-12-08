@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trainFromEntries } from './trainModel.js';
+import { trainFromEntries, seededRandom } from './trainModel.js';
 import { saveModel, loadModel } from './modelStore.js';
 import { generateEntries } from '../seed/generateEntries.js';
+import { trainTestSplit } from './logisticRegression.js';
 
 // Seeded random: same numbers every run, so results can be compared
 function seeded(seed) {
@@ -170,4 +171,143 @@ test('trainFromEntries rejects bad training options', () => {
     () => trainFromEntries(tenLabeled(), { random: 'abc' }),
     TypeError,
   );
+});
+
+// ---------- seededRandom ----------
+
+test('seededRandom: same seed gives the same numbers', () => {
+  const a = seededRandom(42);
+  const b = seededRandom(42);
+  for (let i = 0; i < 20; i++) {
+    assert.equal(a(), b());
+  }
+});
+
+test('seededRandom: different seeds give different numbers', () => {
+  const a = seededRandom(1);
+  const b = seededRandom(2);
+  assert.notEqual(a(), b());
+});
+
+test('seededRandom: numbers are from 0 up to (not including) 1', () => {
+  const random = seededRandom(42);
+  for (let i = 0; i < 10000; i++) {
+    const value = random();
+    assert.ok(value >= 0 && value < 1, `got ${value}`);
+  }
+});
+
+test('seededRandom: numbers are not all the same', () => {
+  const random = seededRandom(42);
+  const values = new Set();
+  for (let i = 0; i < 100; i++) {
+    values.add(random());
+  }
+  assert.ok(values.size > 90);
+});
+
+test('seededRandom: works with 0 and negative seeds', () => {
+  const zero = seededRandom(0)();
+  const negative = seededRandom(-5)();
+  assert.ok(zero >= 0 && zero < 1);
+  assert.ok(negative >= 0 && negative < 1);
+});
+
+test('seededRandom: works with a very large seed', () => {
+  const value = seededRandom(Number.MAX_SAFE_INTEGER)();
+  assert.ok(value >= 0 && value < 1);
+});
+
+test('seededRandom: rejects bad seeds', () => {
+  for (const bad of [1.5, '42', null, undefined, NaN, Infinity]) {
+    assert.throws(() => seededRandom(bad), TypeError);
+  }
+});
+
+test('seededRandom: gives the same train/test split every time', () => {
+  const X = Array.from({ length: 50 }, (_, i) => [i]);
+  const y = Array.from({ length: 50 }, (_, i) => i % 2);
+  const first = trainTestSplit(X, y, 0.2, seededRandom(42));
+  const second = trainTestSplit(X, y, 0.2, seededRandom(42));
+  assert.deepEqual(first.XTest, second.XTest);
+  assert.deepEqual(first.XTrain, second.XTrain);
+});
+
+// ---------- feedback weighting ----------
+
+// Every 3rd day is sick. The first few sick days can be marked
+// as false alarms from user feedback.
+function makePetHistory(count, falseAlarms = 0) {
+  let flipped = 0;
+  return Array.from({ length: count }, (_, i) => {
+    const sick = i % 3 === 0;
+    const entry = {
+      userId: 'user1',
+      petName: 'Jake',
+      date: new Date(2024, 0, 1 + i),
+      food: sick ? 80 : 200,
+      water: 500,
+      activity: sick ? 10 : 60,
+      weight: 20,
+      symptoms: sick ? ['vomiting'] : [],
+      needsAttention: sick,
+    };
+    if (sick && flipped < falseAlarms) {
+      entry.needsAttention = false;
+      entry.fromFeedback = true;
+      flipped++;
+    }
+    return entry;
+  });
+}
+
+test('trainFromEntries: same entries give the same model every time', () => {
+  const entries = makePetHistory(60, 3);
+  const first = trainFromEntries(entries);
+  const second = trainFromEntries(entries);
+  assert.deepEqual(first.model, second.model);
+  assert.equal(first.accuracy, second.accuracy);
+});
+
+test('trainFromEntries: trainedOn counts each feedback entry once', () => {
+  // 55 seed rows: 11 test, 44 train. Plus 5 feedback rows.
+  const result = trainFromEntries(makePetHistory(60, 5));
+  assert.equal(result.trainedOn, 49);
+});
+
+test('trainFromEntries: heavier feedback moves the model more', () => {
+  const entries = makePetHistory(60, 6);
+  const light = trainFromEntries(entries, { feedbackWeight: 1 });
+  const heavy = trainFromEntries(entries, { feedbackWeight: 10 });
+  // The false alarms all had vomiting, so heavy feedback should trust vomiting less
+  assert.ok(heavy.model.weights[5] < light.model.weights[5]);
+});
+
+test('trainFromEntries: feedback weight does nothing when there is no feedback', () => {
+  const entries = makePetHistory(60);
+  const light = trainFromEntries(entries, { feedbackWeight: 1 });
+  const heavy = trainFromEntries(entries, { feedbackWeight: 10 });
+  assert.deepEqual(light.model, heavy.model);
+});
+
+test('trainFromEntries: works with a very large feedback weight', () => {
+  const result = trainFromEntries(makePetHistory(60, 3), {
+    feedbackWeight: 1000,
+  });
+  assert.equal(result.model.weights.length, 10);
+});
+
+test('trainFromEntries: needs enough seed rows, not counting feedback', () => {
+  // 11 entries with 2 feedback rows leaves 9 seed rows
+  assert.throws(() => trainFromEntries(makePetHistory(11, 2)), /at least/);
+});
+
+test('trainFromEntries: rejects a bad feedback weight', () => {
+  const entries = makePetHistory(60, 3);
+  for (const bad of [0, -1, 1.5, '10', null]) {
+    assert.throws(
+      () => trainFromEntries(entries, { feedbackWeight: bad }),
+      TypeError,
+    );
+  }
 });

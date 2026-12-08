@@ -137,7 +137,7 @@ router.post('/:id/feedback', async (req, res) => {
       .collection('entries')
       .findOneAndUpdate(
         { _id: new ObjectId(req.params.id), userId: req.user._id.toString() },
-        { $set: { needsAttention } },
+        { $set: { needsAttention, fromFeedback: true } },
         { returnDocument: 'after' },
       );
 
