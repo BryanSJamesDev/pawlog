@@ -11,12 +11,57 @@ const SYMPTOMS = [
   'coughing',
 ];
 
+// Fields that must be filled in, with the names users see
+const REQUIRED_FIELDS = [
+  { name: 'petName', label: 'Pet name' },
+  { name: 'date', label: 'Date' },
+  { name: 'food', label: 'Food' },
+  { name: 'water', label: 'Water' },
+  { name: 'activity', label: 'Exercise' },
+  { name: 'weight', label: 'Weight' },
+];
+
+const NUMBER_FIELDS = ['food', 'water', 'activity', 'weight'];
+
+// Finds every problem at once, so users can fix them all together
+function findProblems(values) {
+  const problems = {};
+
+  for (const field of REQUIRED_FIELDS) {
+    const value = values[field.name];
+
+    if (value === null || value === undefined || String(value).trim() === '') {
+      problems[field.name] = `${field.label} is required`;
+    } else if (NUMBER_FIELDS.includes(field.name) && Number(value) < 0) {
+      problems[field.name] = `${field.label} can’t be negative`;
+    }
+  }
+
+  return problems;
+}
+
 // Today's date as YYYY-MM-DD in the user's time zone (toISOString uses UTC)
 function todayLocal() {
   const now = new Date();
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
   return `${now.getFullYear()}-${month}-${day}`;
+}
+
+// A YYYY-MM-DD date as words, like "Monday, December 7"
+function formatLongDate(dateString) {
+  // Adding T00:00 reads it as local time, so it doesn't show a day early
+  const date = new Date(`${dateString}T00:00`);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
 }
 
 const EMPTY_ENTRY = {
@@ -40,10 +85,21 @@ export default function EntryForm({
   );
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((current) => ({ ...current, [name]: value }));
+
+    // Remove this field's error as soon as they change it
+    setFieldErrors((current) => {
+      if (!current[name]) {
+        return current;
+      }
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
   }
 
   function toggleSymptom(symptom) {
@@ -58,6 +114,14 @@ export default function EntryForm({
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const problems = findProblems(values);
+    setFieldErrors(problems);
+
+    // Stop here if anything is missing
+    if (Object.keys(problems).length > 0) {
+      setError('');
+      return;
+    }
     setError('');
     setSubmitting(true);
 
@@ -69,12 +133,52 @@ export default function EntryForm({
       setSubmitting(false);
     }
   }
+  // Tells screen readers which fields have errors
+  function errorProps(name) {
+    return fieldErrors[name]
+      ? { 'aria-invalid': true, 'aria-describedby': `${name}-error` }
+      : {};
+  }
 
+  // The error message under a field
+  function renderFieldError(name) {
+    return fieldErrors[name] ? (
+      <p id={`${name}-error`} className="entry-field-error">
+        {fieldErrors[name]}
+      </p>
+    ) : null;
+  }
+
+  const problemList = Object.values(fieldErrors);
   return (
-    <form className="entry-form" onSubmit={handleSubmit}>
-      <div className="entry-grid">
+    <form className="entry-form" onSubmit={handleSubmit} noValidate>
+        {values.date && (
+            <p className="entry-date-note">
+            {values.date === todayLocal()
+                ? `Logging how ${values.petName || 'your pet'} is doing today, `
+                : `Logging how ${values.petName || 'your pet'} was doing on `}
+            <strong>{formatLongDate(values.date)}</strong>
+            </p>
+        )}
+        <p className="entry-required-note">
+        Fields marked <span className="entry-required">*</span> are required.
+        </p>
+
+      {problemList.length > 0 && (
+        <div className="entry-error" role="alert">
+          <p>Please fix these before saving:</p>
+          <ul>
+            {problemList.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+            <div className="entry-grid">
         <div className="entry-field">
-          <label htmlFor="petName">Pet Name</label>
+          <label htmlFor="petName">
+            Pet Name <span className="entry-required" aria-hidden="true">*</span>
+          </label>
           <input
             id="petName"
             name="petName"
@@ -82,7 +186,9 @@ export default function EntryForm({
             value={values.petName}
             onChange={handleChange}
             required
+            {...errorProps('petName')}
           />
+          {renderFieldError('petName')}
         </div>
 
         <div className="entry-field">
@@ -102,7 +208,9 @@ export default function EntryForm({
         </div>
 
         <div className="entry-field">
-          <label htmlFor="date">Date</label>
+          <label htmlFor="date">
+            Date <span className="entry-required" aria-hidden="true">*</span>
+          </label>
           <input
             id="date"
             name="date"
@@ -110,11 +218,15 @@ export default function EntryForm({
             value={values.date}
             onChange={handleChange}
             required
+            {...errorProps('date')}
           />
+          {renderFieldError('date')}
         </div>
 
         <div className="entry-field">
-          <label htmlFor="food">Food (cups)</label>
+          <label htmlFor="food">
+            Food (cups) <span className="entry-required" aria-hidden="true">*</span>
+          </label>
           <input
             id="food"
             name="food"
@@ -124,11 +236,15 @@ export default function EntryForm({
             value={values.food}
             onChange={handleChange}
             required
+            {...errorProps('food')}
           />
+          {renderFieldError('food')}
         </div>
 
         <div className="entry-field">
-          <label htmlFor="water">Water (cups)</label>
+          <label htmlFor="water">
+            Water (cups) <span className="entry-required" aria-hidden="true">*</span>
+          </label>
           <input
             id="water"
             name="water"
@@ -138,11 +254,16 @@ export default function EntryForm({
             value={values.water}
             onChange={handleChange}
             required
+            {...errorProps('water')}
           />
+          {renderFieldError('water')}
         </div>
 
         <div className="entry-field">
-          <label htmlFor="activity">Activity (minutes)</label>
+          <label htmlFor="activity">
+            Exercise (minutes){' '}
+            <span className="entry-required" aria-hidden="true">*</span>
+          </label>
           <input
             id="activity"
             name="activity"
@@ -152,11 +273,15 @@ export default function EntryForm({
             value={values.activity}
             onChange={handleChange}
             required
+            {...errorProps('activity')}
           />
+          {renderFieldError('activity')}
         </div>
 
         <div className="entry-field">
-          <label htmlFor="weight">Weight (lbs)</label>
+          <label htmlFor="weight">
+            Weight (lbs) <span className="entry-required" aria-hidden="true">*</span>
+          </label>
           <input
             id="weight"
             name="weight"
@@ -166,7 +291,9 @@ export default function EntryForm({
             value={values.weight}
             onChange={handleChange}
             required
+            {...errorProps('weight')}
           />
+          {renderFieldError('weight')}
         </div>
       </div>
 
