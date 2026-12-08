@@ -19,6 +19,22 @@ function todayLocal() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+// A YYYY-MM-DD date as words, like "Monday, December 7"
+function formatLongDate(dateString) {
+  // Adding T00:00 reads it as local time, so it doesn't show a day early
+  const date = new Date(`${dateString}T00:00`);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+}
+
 const EMPTY_ENTRY = {
   petName: '',
   petSpecies: 'dog',
@@ -72,6 +88,14 @@ export default function EntryForm({
 
   return (
     <form className="entry-form" onSubmit={handleSubmit}>
+        {values.date && (
+            <p className="entry-date-note">
+            {values.date === todayLocal()
+                ? `Logging how ${values.petName || 'your pet'} is doing today, `
+                : `Logging how ${values.petName || 'your pet'} was doing on `}
+            <strong>{formatLongDate(values.date)}</strong>
+            </p>
+      )}
       <div className="entry-grid">
         <div className="entry-field">
           <label htmlFor="petName">Pet Name</label>
@@ -142,7 +166,7 @@ export default function EntryForm({
         </div>
 
         <div className="entry-field">
-          <label htmlFor="activity">Activity (minutes)</label>
+          <label htmlFor="activity">Exercise (minutes)</label>
           <input
             id="activity"
             name="activity"
