@@ -6,6 +6,7 @@ import { loadModel, saveModel } from '../ml/modelStore.js';
 import { trainFromEntries } from '../ml/trainModel.js';
 import { getBaseline } from '../ml/features.js';
 import { PAST_WINDOW } from '../ml/buildTrainingData.js';
+import { petInsight, learnedChanges } from '../ml/insights.js';
 
 // Entries at or above this probability show up as alerts
 const ALERT_THRESHOLD = 0.5;
@@ -63,9 +64,13 @@ router.get('/', async (req, res) => {
 router.post('/retrain', async (req, res) => {
   try {
     const db = await getDB();
+    const entriesCollection = db.collection('entries');
+
+    // Remember the old model before retraining, so we can compare
+    const oldModel = await loadModel(db.collection('models'));
 
     // Load every entry (all users plus seed data so everyone's feedback helps)
-    const entries = await db.collection('entries').find({}).toArray();
+    const entries = await entriesCollection.find({}).toArray();
 
     // Train on the entries
     const result = trainFromEntries(entries);
@@ -76,10 +81,34 @@ router.post('/retrain', async (req, res) => {
       trainedOn: result.trainedOn,
     });
 
-    // Send back accuracy and training count
+    // Which signs the model now takes more or less seriously
+    const learned = oldModel
+      ? learnedChanges(oldModel.weights, result.model.weights)
+      : [];
+
+    // Build results for each of this user's pets, using their latest entry
+    const userId = req.user._id.toString();
+    const petNames = await entriesCollection.distinct('petName', { userId });
+
+    const pets = await Promise.all(
+      petNames.map(async (petName) => {
+        const [latest, ...past] = await entriesCollection
+          .find({ userId, petName })
+          .sort({ date: -1 })
+          .limit(PAST_WINDOW + 1)
+          .toArray();
+
+        return petInsight(latest, past, oldModel ?? null, result.model);
+      }),
+    );
+
+    // Send back the accuracy, what changed, and each pet's results
     res.json({
       accuracy: result.accuracy,
+      oldAccuracy: oldModel?.accuracy ?? null,
       trainedOn: result.trainedOn,
+      learned,
+      pets,
     });
   } catch (error) {
     console.error('Failed to retrain the model', error);
@@ -108,7 +137,7 @@ router.post('/:id/feedback', async (req, res) => {
       .collection('entries')
       .findOneAndUpdate(
         { _id: new ObjectId(req.params.id), userId: req.user._id.toString() },
-        { $set: { needsAttention } },
+        { $set: { needsAttention, fromFeedback: true } },
         { returnDocument: 'after' },
       );
 

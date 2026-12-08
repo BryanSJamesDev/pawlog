@@ -4,6 +4,9 @@ import AlertCard from '../components/AlertCard.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import '../css/AlertsPage.css';
 
+// Turn a probability like 0.783 into 78
+const toPercent = (value) => Math.round(value * 100);
+
 export default function AlertsPage({ onToReviewChange }) {
   const [alerts, setAlerts] = useState([]);
   const [accuracy, setAccuracy] = useState(null);
@@ -13,7 +16,8 @@ export default function AlertsPage({ onToReviewChange }) {
   const [message, setMessage] = useState('');
   const [savingId, setSavingId] = useState(null);
   const [retraining, setRetraining] = useState(false);
-
+  const [insights, setInsights] = useState(null);
+  
   // Load alerts when the page first opens.
   useEffect(() => {
     async function loadAlerts() {
@@ -73,14 +77,18 @@ export default function AlertsPage({ onToReviewChange }) {
     setRetraining(true);
     setMessage('');
     setError('');
+    setInsights(null);
 
-    try {
-      const response = await fetch('/api/alerts/retrain', {
-        method: 'POST',
+      try {
+        const oldAccuracy = accuracy;
+        const answered = alerts.filter((a) => a.needsAttention !== null).length;
+
+        const response = await fetch('/api/alerts/retrain', {
+            method: 'POST',
       });
 
       const data = await response.json();
-
+      setInsights({ learned: data.learned, pets: data.pets });
       if (!response.ok) {
         throw new Error(data.error || 'Could not retrain the model');
       }
@@ -88,8 +96,10 @@ export default function AlertsPage({ onToReviewChange }) {
       setAccuracy(data.accuracy);
       setTrainedOn(data.trainedOn);
 
+      const answerText = answered === 1 ? '1 answer' : `${answered} answers`;
+
       setMessage(
-        `Retrained on ${data.trainedOn} entries. New accuracy: ${Math.round(data.accuracy * 100)}%.`,
+        `✓ PawLog learned from your ${answerText}. Here’s what changed for your pets.`,
       );
     } catch (err) {
       setError(err.message);
@@ -108,6 +118,11 @@ export default function AlertsPage({ onToReviewChange }) {
       onToReviewChange(toReview.length);
     }
   }, [loading, toReview.length, onToReviewChange]);
+  
+    // e.g. "changes in food more seriously, and coughing less seriously"
+  const learnedText = insights?.learned
+    .map((item) => `${item.sign} ${item.matters} seriously`)
+    .join(', and ');
 
   return (
     <section className="alerts-page">
@@ -136,11 +151,52 @@ export default function AlertsPage({ onToReviewChange }) {
           {retraining ? 'Retraining...' : 'Retrain with my feedback'}
         </button>
       </div>
-
+      
       {message && (
         <p className="alerts-success" role="status">
           {message}
         </p>
+      )}
+
+      {insights && (
+        <section className="insights" aria-labelledby="insights-title">
+          <h2 id="insights-title">What PawLog found</h2>
+
+          {insights.learned.length > 0 && (
+            <p className="insights-learned">
+              From your answers, PawLog now takes {learnedText}.
+            </p>
+          )}
+
+          {insights.pets.map((pet) => (
+            <article
+              key={pet.petName}
+              className={`insight-card insight-${pet.level}`}
+            >
+              <h3>
+                {pet.petName}: {pet.label}
+              </h3>
+
+              <p className="insight-chance">
+                Chance something’s wrong:{' '}
+                {pet.oldChance !== null &&
+                  `was ${toPercent(pet.oldChance)}%, now `}
+                <strong>{toPercent(pet.newChance)}%</strong>
+              </p>
+
+              {pet.reasons.length > 0 && (
+                <p>
+                  {pet.level === 'low' ? 'Small things noticed' : 'What stood out'}
+                  : {pet.reasons.join(', ')}.
+                </p>
+              )}
+
+              <p className="insight-advice">
+                <strong>Next step:</strong> {pet.advice}
+              </p>
+            </article>
+          ))}
+        </section>
       )}
 
       {error && (
