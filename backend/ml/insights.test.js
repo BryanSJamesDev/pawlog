@@ -53,7 +53,7 @@ test('describeSign: low-food days, singular and plural', () => {
 });
 
 test('describeSign: very large values still work', () => {
-  assert.equal(describeSign(0, -12), 'ate 1200% less than normal');
+    assert.equal(describeSign(0, -12), "didn't eat");
 });
 
 test('describeSign: rejects bad indexes', () => {
@@ -321,4 +321,22 @@ test('petInsight: rejects an entry with bad numbers', () => {
   const latest = { ...makeEntry('2026-12-02', 200), food: 'lots' };
   const model = { weights: WEIGHTS, bias: 0 };
   assert.throws(() => petInsight(latest, PAST, null, model), TypeError);
+});
+
+test('describeSign: a 100% drop means none at all', () => {
+  assert.equal(describeSign(0, -1), "didn't eat");
+  assert.equal(describeSign(1, -1), "didn't drink");
+  assert.equal(describeSign(2, -1), 'got no exercise');
+});
+
+test('describeSign: just under a 100% drop still shows a percent', () => {
+  assert.equal(describeSign(0, -0.99), 'ate 99% less than normal');
+});
+
+test('describeSign: a 100% weight drop still shows a percent', () => {
+  assert.equal(describeSign(3, -1), 'weight is 100% lower than normal');
+});
+
+test('describeSign: a 100% increase still shows a percent', () => {
+  assert.equal(describeSign(0, 1), 'ate 100% more than normal');
 });

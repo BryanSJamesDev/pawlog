@@ -72,6 +72,18 @@ export function describeSign(index, value) {
   const percent = Math.round(Math.abs(value) * 100);
   const lessOrMore = value < 0 ? 'less' : 'more';
 
+  // A drop of 100% or more means none at all
+  if (value <= -1) {
+    if (index === 0) {
+      return "didn't eat";
+    }
+    if (index === 1) {
+      return "didn't drink";
+    }
+    if (index === 2) {
+      return 'got no exercise';
+    }
+  }
   // Change-from-normal features
   if (index === 0) {
     return `ate ${percent}% ${lessOrMore} than normal`;
