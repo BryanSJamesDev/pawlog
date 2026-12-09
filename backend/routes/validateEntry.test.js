@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateEntry } from './validateEntry.js';
-import { extractFeatures } from '../ml/features.js';
+import { extractFeatures, SYMPTOMS, FEATURE_COUNT } from '../ml/features.js';
 
 // A valid body like the form would send
 function validBody(overrides = {}) {
@@ -71,6 +71,18 @@ test('validateEntry lowercases symptoms', () => {
   assert.deepEqual(result.symptoms, ['vomiting', 'low energy']);
 });
 
+test('validateEntry accepts the new symptoms', () => {
+  const result = validateEntry(
+    validBody({ symptoms: ['sneezing', 'limping', 'itching'] }),
+  );
+  assert.deepEqual(result.symptoms, ['sneezing', 'limping', 'itching']);
+});
+
+test('validateEntry lowercases the new symptoms too', () => {
+  const result = validateEntry(validBody({ symptoms: ['Sneezing', 'ITCHING'] }));
+  assert.deepEqual(result.symptoms, ['sneezing', 'itching']);
+});
+
 test('validateEntry removes duplicate symptoms', () => {
   const result = validateEntry(
     validBody({ symptoms: ['vomiting', 'Vomiting', 'coughing'] }),
@@ -119,8 +131,8 @@ test('validateEntry does not change the original body', () => {
 });
 
 test('validateEntry output works with extractFeatures', () => {
-  const clean = validateEntry(validBody({ symptoms: ['Vomiting'] }));
-  assert.equal(extractFeatures(clean, []).length, 10);
+  const clean = validateEntry(validBody({ symptoms: ['Vomiting', 'Itching'] }));
+  assert.equal(extractFeatures(clean, []).length, FEATURE_COUNT);
 });
 
 // validateEntry: boundary and large inputs
@@ -137,8 +149,10 @@ test('validateEntry allows very large numbers', () => {
 });
 
 test('validateEntry allows every symptom at once', () => {
-  const all = ['not eating', 'vomiting', 'diarrhea', 'low energy', 'coughing'];
-  assert.deepEqual(validateEntry(validBody({ symptoms: all })).symptoms, all);
+  assert.deepEqual(
+    validateEntry(validBody({ symptoms: [...SYMPTOMS] })).symptoms,
+    SYMPTOMS,
+  );
 });
 
 test('validateEntry handles a very long pet name', () => {
@@ -262,11 +276,11 @@ test('validateEntry rejects symptoms that are not strings', () => {
 
 test('validateEntry rejects symptoms not on the list', () => {
   assert.throws(
-    () => validateEntry(validBody({ symptoms: ['sneezing'] })),
+    () => validateEntry(validBody({ symptoms: ['wheezing'] })),
     Error,
   );
   assert.throws(
-    () => validateEntry(validBody({ symptoms: ['vomiting', 'limping'] })),
+    () => validateEntry(validBody({ symptoms: ['vomiting', 'shaking'] })),
     Error,
   );
   assert.throws(() => validateEntry(validBody({ symptoms: [''] })), Error);
