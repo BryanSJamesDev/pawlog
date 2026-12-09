@@ -57,3 +57,14 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pet-form-required {
+  color: var(--color-alert);
+  font-weight: 700;
+}
+
+.pet-form-required-note {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 1rem;
+}

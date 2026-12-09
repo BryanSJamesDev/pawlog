@@ -30,9 +30,17 @@ function PetForm({ initialPet, onSave, onCancel }) {
 
   return (
     <form className="pet-form" onSubmit={handleSubmit}>
+      <p className="pet-form-required-note">
+        Fields marked <span className="pet-form-required">*</span> are required.
+      </p>
       <div className="pet-form-grid">
         <label className="pet-form-field">
-          Name
+          <span>
+            Name{' '}
+            <span className="pet-form-required" aria-hidden="true">
+              *
+            </span>
+          </span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
