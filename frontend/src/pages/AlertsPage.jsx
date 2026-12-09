@@ -80,7 +80,6 @@ export default function AlertsPage({ onToReviewChange }) {
     setInsights(null);
 
       try {
-        const oldAccuracy = accuracy;
         const answered = alerts.filter((a) => a.needsAttention !== null).length;
 
         const response = await fetch('/api/alerts/retrain', {
