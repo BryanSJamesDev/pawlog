@@ -3,28 +3,29 @@ import '../css/HowToUsePage.css';
 
 const STEPS = [
   {
+    title: 'Add your pets and care tasks',
+    items: [
+      'On the Pets page, add each pet once with their breed, birth date, weight, and vet details.',
+      'On the Care page, add tasks like medications, vaccines, and vet visits with a due date and an optional repeat.',
+      'Overdue tasks show first, then upcoming ones. Press Mark done to check one off. Repeating tasks create the next one for you.',
+    ],
+  },
+  {
     title: 'Log your pet\u2019s day',
     items: [
-      'Open the Log page and fill in your pet\u2019s name, species, and the date.',
-      'Add how much food and water they had, their activity in minutes, and their weight.',
+      'Open Log Today and fill in your pet\u2019s name, species, and the date. The box at the top shows which day you\u2019re logging for.',
+      'Add how much food and water they had, their exercise in minutes, and their weight. Fields marked * are required.',
       'Tick any symptoms you noticed, then press Save.',
-      'Made a mistake? Open History to edit or delete an entry, or filter by pet, date range, or symptom to show your vet.',
+      'Made a mistake? Open Health History to edit or delete an entry, or filter by pet, date range, or symptom to show your vet.',
     ],
   },
   {
     title: 'Read your alerts',
     items: [
-      'The Alerts page lists days that look off compared to that pet\u2019s own normal.',
-      'Each alert shows what changed and the chance that it needs attention.',
-      'Press Real problem or False alarm so the model gets better for your pet over time.',
-    ],
-  },
-  {
-    title: 'Manage pets and care',
-    items: [
-      'On the Pets page, add each pet once with their breed, birth date, weight, and vet details.',
-      'On the Care page, add tasks like medications, vaccines, and vet visits with a due date and an optional repeat.',
-      'Overdue tasks show first, then upcoming ones. Press Mark done to check one off. Repeating tasks create the next one for you.',
+      'Health Alerts lists days that look off compared to that pet\u2019s own normal, with what changed and the chance it needs attention.',
+      'Press Real problem or False alarm to tell PawLog if it got it right.',
+      'Press Retrain with my feedback. PawLog learns from your answers, then shows a card for each pet with its chance before and after, what stood out, and a next step.',
+      'Red means call your vet, yellow means keep an eye on it, and green means your pet looks normal.',
     ],
   },
 ];
