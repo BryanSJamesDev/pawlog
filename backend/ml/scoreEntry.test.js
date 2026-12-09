@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { scoreEntry } from './scoreEntry.js';
 import { predictEntry } from './predictEntry.js';
 import { sigmoid } from './logisticRegression.js';
+import { SYMPTOMS, FEATURE_COUNT } from './features.js';
 
 // Helper to build an entry quickly
-function e(day, food) {
+function e(day, food, symptoms = []) {
   return {
     userId: 'u1',
     petName: 'Luna',
@@ -14,18 +15,27 @@ function e(day, food) {
     water: 4,
     activity: 40,
     weight: 10,
-    symptoms: [],
+    symptoms,
   };
+}
+
+// Makes a FEATURE_COUNT-long array of 0s with some values set, like { 0: -5 }
+function makeWeights(values = {}) {
+  const weights = new Array(FEATURE_COUNT).fill(0);
+  for (const [index, value] of Object.entries(values)) {
+    weights[Number(index)] = value;
+  }
+  return weights;
 }
 
 const zeroModel = {
   _id: 'health-alerts',
-  weights: new Array(10).fill(0),
+  weights: makeWeights(),
   bias: 0,
 };
 const foodModel = {
   _id: 'health-alerts',
-  weights: [-5, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  weights: makeWeights({ 0: -5 }),
   bias: -1,
 };
 
@@ -112,6 +122,29 @@ test('scoreEntry gives sigmoid(bias) when a pet has no past entries', async () =
     entry: e(1, 1),
   });
   assert.ok(Math.abs(result - sigmoid(-1)) < 1e-10);
+});
+
+test('scoreEntry counts a new symptom when the model has learned it', async () => {
+  // Symptom flags start after the 4 change-from-normal features
+  const limping = 4 + SYMPTOMS.indexOf('limping');
+  const model = {
+    _id: 'health-alerts',
+    weights: makeWeights({ [limping]: 3 }),
+    bias: -1,
+  };
+  const without = await scoreEntry({
+    entries: fakeEntries([e(1, 2)]),
+    models: fakeModels(model),
+    userId: 'u1',
+    entry: e(2, 2),
+  });
+  const withLimping = await scoreEntry({
+    entries: fakeEntries([e(1, 2)]),
+    models: fakeModels(model),
+    userId: 'u1',
+    entry: e(2, 2, ['limping']),
+  });
+  assert.ok(withLimping > without);
 });
 
 // scoreEntry: the database query
@@ -210,6 +243,22 @@ test('scoreEntry returns null when the saved model is invalid', async (t) => {
     models: fakeModels(badModel),
     userId: 'u1',
     entry: e(5, 2),
+  });
+  assert.equal(result, null);
+});
+
+test('scoreEntry returns null for an old 10-weight model, so saving still works', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const oldModel = {
+    _id: 'health-alerts',
+    weights: new Array(10).fill(0.5),
+    bias: 0,
+  };
+  const result = await scoreEntry({
+    entries: fakeEntries([e(1, 2)]),
+    models: fakeModels(oldModel),
+    userId: 'u1',
+    entry: e(2, 2),
   });
   assert.equal(result, null);
 });
