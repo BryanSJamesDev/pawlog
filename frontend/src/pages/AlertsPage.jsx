@@ -7,6 +7,15 @@ import '../css/AlertsPage.css';
 // Turn a probability like 0.783 into 78
 const toPercent = (value) => Math.round(value * 100);
 
+// Show 10-digit US numbers as (212) 825-2244, anything else as saved
+function formatPhone(phone) {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length !== 10) {
+    return phone;
+  }
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
 export default function AlertsPage({ onToReviewChange }) {
   const [alerts, setAlerts] = useState([]);
   const [accuracy, setAccuracy] = useState(null);
@@ -193,6 +202,14 @@ export default function AlertsPage({ onToReviewChange }) {
               <p className="insight-advice">
                 <strong>Next step:</strong> {pet.advice}
               </p>
+              {pet.level !== 'low' && pet.vetPhone && (
+                <p className="insight-vet">
+                  Call {pet.vetName || 'your vet'}:{' '}
+                  <a href={`tel:${pet.vetPhone.replace(/[^\d+]/g, '')}`}>
+                    {formatPhone(pet.vetPhone)}
+                  </a>
+                </p>
+              )}
             </article>
           ))}
         </section>
