@@ -9,8 +9,10 @@ const SYMPTOMS = [
   'diarrhea',
   'low energy',
   'coughing',
+  'sneezing',
+  'limping',
+  'itching',
 ];
-
 // Fields that must be filled in, with the names users see
 const REQUIRED_FIELDS = [
   { name: 'petName', label: 'Pet name' },
