@@ -98,7 +98,18 @@ router.post('/retrain', async (req, res) => {
           .limit(PAST_WINDOW + 1)
           .toArray();
 
-        return petInsight(latest, past, oldModel ?? null, result.model);
+        const insight = petInsight(latest, past, oldModel ?? null, result.model);
+
+        // Add the vet's contact info from the pet's profile, if it's saved
+        const profile = await db
+          .collection('pets')
+          .findOne({ userId, name: petName });
+
+        return {
+          ...insight,
+          vetName: profile?.vetName ?? '',
+          vetPhone: profile?.vetPhone ?? '',
+        };
       }),
     );
 
