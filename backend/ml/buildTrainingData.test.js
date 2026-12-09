@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTrainingData } from './buildTrainingData.js';
 import { train, accuracy, trainTestSplit } from './logisticRegression.js';
+import { SYMPTOMS, FEATURE_COUNT } from './features.js';
 import { generateEntries } from '../seed/generateEntries.js';
 
 // Helper to build an entry quickly
@@ -9,7 +10,7 @@ function e(
   date,
   food,
   needsAttention,
-  { userId = 'u1', petName = 'Luna' } = {},
+  { userId = 'u1', petName = 'Luna', symptoms = [] } = {},
 ) {
   return {
     userId,
@@ -19,7 +20,7 @@ function e(
     water: 4,
     activity: 40,
     weight: 10,
-    symptoms: [],
+    symptoms,
     needsAttention,
   };
 }
@@ -34,7 +35,7 @@ test('buildTrainingData returns one row and one label per labeled entry', () => 
   const { X, y } = buildTrainingData(entries);
   assert.equal(X.length, 3);
   assert.equal(y.length, 3);
-  assert.ok(X.every((row) => row.length === 10));
+  assert.ok(X.every((row) => row.length === FEATURE_COUNT));
 });
 
 test('buildTrainingData turns true into 1 and false into 0', () => {
@@ -43,6 +44,16 @@ test('buildTrainingData turns true into 1 and false into 0', () => {
     e('2026-11-02', 2, false),
   ]);
   assert.deepEqual(y, [1, 0]);
+});
+
+test('buildTrainingData puts new symptoms into the training rows', () => {
+  const { X } = buildTrainingData([
+    e('2026-11-01', 2, true, { symptoms: ['sneezing', 'itching'] }),
+  ]);
+  // Symptom flags start after the 4 change-from-normal features
+  assert.equal(X[0][4 + SYMPTOMS.indexOf('sneezing')], 1);
+  assert.equal(X[0][4 + SYMPTOMS.indexOf('itching')], 1);
+  assert.equal(X[0][4 + SYMPTOMS.indexOf('limping')], 0);
 });
 
 test('buildTrainingData skips entries with no label', () => {
@@ -153,7 +164,7 @@ test('buildTrainingData returns empty lists for no entries', () => {
 test('buildTrainingData returns empty lists when nothing is labeled', () => {
   assert.deepEqual(
     buildTrainingData([e('2026-11-01', 2, null), e('2026-11-02', 2, null)]),
-    { X: [], y: [], isFeedback: [] }
+    { X: [], y: [], isFeedback: [] },
   );
 });
 
