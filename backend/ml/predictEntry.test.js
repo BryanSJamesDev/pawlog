@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { predictEntry } from './predictEntry.js';
 import { sigmoid, predict } from './logisticRegression.js';
-import { extractFeatures } from './features.js';
+import { extractFeatures, SYMPTOMS, FEATURE_COUNT } from './features.js';
 import { trainFromEntries } from './trainModel.js';
 import { generateEntries } from '../seed/generateEntries.js';
 
@@ -20,11 +20,20 @@ function e(day, food, symptoms = []) {
   };
 }
 
+// Makes a FEATURE_COUNT-long array of 0s with some values set, like { 0: -5 }
+function makeWeights(values = {}) {
+  const weights = new Array(FEATURE_COUNT).fill(0);
+  for (const [index, value] of Object.entries(values)) {
+    weights[Number(index)] = value;
+  }
+  return weights;
+}
+
 // A model with every weight at 0: always predicts 0.5
-const zeroModel = { weights: new Array(10).fill(0), bias: 0 };
+const zeroModel = { weights: makeWeights(), bias: 0 };
 
 // A model that only cares about food: eating less raises the probability
-const foodModel = { weights: [-5, 0, 0, 0, 0, 0, 0, 0, 0, 0], bias: -1 };
+const foodModel = { weights: makeWeights({ 0: -5 }), bias: -1 };
 
 const normalPast = [e(1, 2), e(2, 2), e(3, 2)];
 
@@ -53,6 +62,19 @@ test('eating less gives a higher probability with the food model', () => {
   const normal = predictEntry(e(4, 2), normalPast, foodModel).probability;
   const low = predictEntry(e(4, 1), normalPast, foodModel).probability;
   assert.ok(low > normal);
+});
+
+test('a new symptom raises the probability when the model has learned it', () => {
+  // Symptom flags start after the 4 change-from-normal features
+  const sneezing = 4 + SYMPTOMS.indexOf('sneezing');
+  const model = { weights: makeWeights({ [sneezing]: 3 }), bias: -1 };
+  const without = predictEntry(e(4, 2), normalPast, model).probability;
+  const withSneezing = predictEntry(
+    e(4, 2, ['sneezing']),
+    normalPast,
+    model,
+  ).probability;
+  assert.ok(withSneezing > without);
 });
 
 test('a pet with no past entries gets sigmoid(bias) from the food model', () => {
@@ -143,9 +165,20 @@ test('predictEntry rejects a model with the wrong number of weights', () => {
   );
 });
 
+test('predictEntry rejects an old 10-weight model saved before the new symptoms', () => {
+  assert.throws(
+    () =>
+      predictEntry(e(4, 2), normalPast, {
+        weights: new Array(10).fill(0),
+        bias: 0,
+      }),
+    Error,
+  );
+});
+
 test('predictEntry rejects a model with a missing bias', () => {
   assert.throws(
-    () => predictEntry(e(4, 2), normalPast, { weights: new Array(10).fill(0) }),
+    () => predictEntry(e(4, 2), normalPast, { weights: makeWeights() }),
     TypeError,
   );
 });
