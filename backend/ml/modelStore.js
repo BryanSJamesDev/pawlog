@@ -1,7 +1,7 @@
+import { FEATURE_COUNT } from './features.js';
+
 // Fixed id: there is only one current model
 const MODEL_ID = 'health-alerts';
-// Must match the number of features extractFeatures returns
-const FEATURE_COUNT = 10;
 
 /**
  * Validates that a model object has valid weights and bias.

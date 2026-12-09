@@ -8,7 +8,13 @@ export const SYMPTOMS = [
   'diarrhea',
   'low energy',
   'coughing',
+  'sneezing',
+  'limping',
+  'itching',
 ];
+
+// Total number of features: 4 changes from normal, one per symptom, and low-food days
+export const FEATURE_COUNT = 4 + SYMPTOMS.length + 1;
 
 // Food below this fraction of normal counts as a low day
 const LOW_FOOD_RATIO = 0.8;
