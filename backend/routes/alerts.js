@@ -47,8 +47,13 @@ router.get('/', async (req, res) => {
       }),
     );
 
-    // Load the model to retrieve accuracy and training statistics
-    const model = await loadModel(db.collection('models'));
+    // If the saved model is invalid, show the page without accuracy instead of failing
+    let model = null;
+    try {
+      model = await loadModel(db.collection('models'));
+    } catch (error) {
+      console.warn('Saved model could not be loaded', error);
+    }
 
     res.json({
       alerts: alertsWithUsual,
@@ -66,8 +71,16 @@ router.post('/retrain', async (req, res) => {
     const db = await getDB();
     const entriesCollection = db.collection('entries');
 
-    // Remember the old model before retraining, so we can compare
-    const oldModel = await loadModel(db.collection('models'));
+    // An old model can be invalid (like after adding symptoms), so treat it as none
+    let oldModel = null;
+    try {
+      oldModel = await loadModel(db.collection('models'));
+    } catch (error) {
+      console.warn(
+        'Old model could not be loaded, retraining from scratch',
+        error,
+      );
+    }
 
     // Load every entry (all users plus seed data so everyone's feedback helps)
     const entries = await entriesCollection.find({}).toArray();
@@ -98,7 +111,12 @@ router.post('/retrain', async (req, res) => {
           .limit(PAST_WINDOW + 1)
           .toArray();
 
-        const insight = petInsight(latest, past, oldModel ?? null, result.model);
+        const insight = petInsight(
+          latest,
+          past,
+          oldModel ?? null,
+          result.model,
+        );
 
         // Add the vet's contact info from the pet's profile, if it's saved
         const profile = await db

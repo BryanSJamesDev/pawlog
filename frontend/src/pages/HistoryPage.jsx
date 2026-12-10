@@ -19,6 +19,8 @@ function toFormValues(entry) {
     activity: entry.activity,
     weight: entry.weight,
     symptoms: entry.symptoms,
+    // Older entries were saved before this field existed
+    otherSymptoms: entry.otherSymptoms ?? '',
   };
 }
 

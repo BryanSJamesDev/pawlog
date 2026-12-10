@@ -55,7 +55,9 @@ export function trainFromEntries(entries, options = {}) {
 
   // Check that feedbackWeight is a whole number greater than 0
   if (!Number.isInteger(feedbackWeight) || feedbackWeight <= 0) {
-    throw new TypeError('Feedback weight must be a whole number greater than 0');
+    throw new TypeError(
+      'Feedback weight must be a whole number greater than 0',
+    );
   }
 
   // Build training data (this also validates the entries)

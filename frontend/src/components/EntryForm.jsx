@@ -9,7 +9,13 @@ const SYMPTOMS = [
   'diarrhea',
   'low energy',
   'coughing',
+  'sneezing',
+  'limping',
+  'itching',
 ];
+
+// Longest note allowed for symptoms not on the list (matches the backend)
+const MAX_OTHER_LENGTH = 200;
 
 // Fields that must be filled in, with the names users see
 const REQUIRED_FIELDS = [
@@ -73,6 +79,7 @@ const EMPTY_ENTRY = {
   activity: '',
   weight: '',
   symptoms: [],
+  otherSymptoms: '',
 };
 
 export default function EntryForm({
@@ -80,8 +87,11 @@ export default function EntryForm({
   onSave,
   submitLabel = 'Save',
 }) {
+  // Older entries may not have every field (like otherSymptoms), so fill in blanks
   const [values, setValues] = useState(
-    initialEntry ?? { ...EMPTY_ENTRY, date: todayLocal() },
+    initialEntry
+      ? { ...EMPTY_ENTRY, ...initialEntry }
+      : { ...EMPTY_ENTRY, date: todayLocal() },
   );
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -122,6 +132,7 @@ export default function EntryForm({
       setError('');
       return;
     }
+
     setError('');
     setSubmitting(true);
 
@@ -133,6 +144,7 @@ export default function EntryForm({
       setSubmitting(false);
     }
   }
+
   // Tells screen readers which fields have errors
   function errorProps(name) {
     return fieldErrors[name]
@@ -150,19 +162,21 @@ export default function EntryForm({
   }
 
   const problemList = Object.values(fieldErrors);
+
   return (
     <form className="entry-form" onSubmit={handleSubmit} noValidate>
-        {values.date && (
-            <p className="entry-date-note">
-            {values.date === todayLocal()
-                ? `Logging how ${values.petName || 'your pet'} is doing today, `
-                : `Logging how ${values.petName || 'your pet'} was doing on `}
-            <strong>{formatLongDate(values.date)}</strong>
-            </p>
-        )}
-        <p className="entry-required-note">
-        Fields marked <span className="entry-required">*</span> are required.
+      {values.date && (
+        <p className="entry-date-note">
+          {values.date === todayLocal()
+            ? `Logging how ${values.petName || 'your pet'} is doing today, `
+            : `Logging how ${values.petName || 'your pet'} was doing on `}
+          <strong>{formatLongDate(values.date)}</strong>
         </p>
+      )}
+
+      <p className="entry-required-note">
+        Fields marked <span className="entry-required">*</span> are required.
+      </p>
 
       {problemList.length > 0 && (
         <div className="entry-error" role="alert">
@@ -174,10 +188,14 @@ export default function EntryForm({
           </ul>
         </div>
       )}
-            <div className="entry-grid">
+
+      <div className="entry-grid">
         <div className="entry-field">
           <label htmlFor="petName">
-            Pet Name <span className="entry-required" aria-hidden="true">*</span>
+            Pet Name{' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="petName"
@@ -209,7 +227,10 @@ export default function EntryForm({
 
         <div className="entry-field">
           <label htmlFor="date">
-            Date <span className="entry-required" aria-hidden="true">*</span>
+            Date{' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="date"
@@ -225,7 +246,10 @@ export default function EntryForm({
 
         <div className="entry-field">
           <label htmlFor="food">
-            Food (cups) <span className="entry-required" aria-hidden="true">*</span>
+            Food (cups){' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="food"
@@ -243,7 +267,10 @@ export default function EntryForm({
 
         <div className="entry-field">
           <label htmlFor="water">
-            Water (cups) <span className="entry-required" aria-hidden="true">*</span>
+            Water (cups){' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="water"
@@ -262,7 +289,9 @@ export default function EntryForm({
         <div className="entry-field">
           <label htmlFor="activity">
             Exercise (minutes){' '}
-            <span className="entry-required" aria-hidden="true">*</span>
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="activity"
@@ -280,7 +309,10 @@ export default function EntryForm({
 
         <div className="entry-field">
           <label htmlFor="weight">
-            Weight (lbs) <span className="entry-required" aria-hidden="true">*</span>
+            Weight (lbs){' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="weight"
@@ -311,6 +343,24 @@ export default function EntryForm({
         ))}
       </fieldset>
 
+      <div className="entry-field entry-other">
+        <label htmlFor="otherSymptoms">Other symptoms (optional)</label>
+        <input
+          id="otherSymptoms"
+          name="otherSymptoms"
+          type="text"
+          maxLength={MAX_OTHER_LENGTH}
+          placeholder="Anything not listed, like red eyes or shaking"
+          value={values.otherSymptoms}
+          onChange={handleChange}
+          aria-describedby="otherSymptoms-hint"
+        />
+        <p id="otherSymptoms-hint" className="entry-hint">
+          Saved for you and your vet. {values.otherSymptoms.length}/
+          {MAX_OTHER_LENGTH} characters
+        </p>
+      </div>
+
       {error && (
         <p className="entry-error" role="alert">
           {error}
@@ -334,6 +384,7 @@ EntryForm.propTypes = {
     activity: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     weight: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     symptoms: PropTypes.arrayOf(PropTypes.string),
+    otherSymptoms: PropTypes.string,
   }),
   onSave: PropTypes.func.isRequired,
   submitLabel: PropTypes.string,

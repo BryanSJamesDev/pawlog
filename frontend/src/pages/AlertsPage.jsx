@@ -26,7 +26,7 @@ export default function AlertsPage({ onToReviewChange }) {
   const [savingId, setSavingId] = useState(null);
   const [retraining, setRetraining] = useState(false);
   const [insights, setInsights] = useState(null);
-  
+
   // Load alerts when the page first opens.
   useEffect(() => {
     async function loadAlerts() {
@@ -88,11 +88,11 @@ export default function AlertsPage({ onToReviewChange }) {
     setError('');
     setInsights(null);
 
-      try {
-        const answered = alerts.filter((a) => a.needsAttention !== null).length;
+    try {
+      const answered = alerts.filter((a) => a.needsAttention !== null).length;
 
-        const response = await fetch('/api/alerts/retrain', {
-            method: 'POST',
+      const response = await fetch('/api/alerts/retrain', {
+        method: 'POST',
       });
 
       const data = await response.json();
@@ -126,8 +126,8 @@ export default function AlertsPage({ onToReviewChange }) {
       onToReviewChange(toReview.length);
     }
   }, [loading, toReview.length, onToReviewChange]);
-  
-    // e.g. "changes in food more seriously, and coughing less seriously"
+
+  // e.g. "changes in food more seriously, and coughing less seriously"
   const learnedText = insights?.learned
     .map((item) => `${item.sign} ${item.matters} seriously`)
     .join(', and ');
@@ -159,7 +159,7 @@ export default function AlertsPage({ onToReviewChange }) {
           {retraining ? 'Retraining...' : 'Retrain with my feedback'}
         </button>
       </div>
-      
+
       {message && (
         <p className="alerts-success" role="status">
           {message}
@@ -194,7 +194,9 @@ export default function AlertsPage({ onToReviewChange }) {
 
               {pet.reasons.length > 0 && (
                 <p>
-                  {pet.level === 'low' ? 'Small things noticed' : 'What stood out'}
+                  {pet.level === 'low'
+                    ? 'Small things noticed'
+                    : 'What stood out'}
                   : {pet.reasons.join(', ')}.
                 </p>
               )}

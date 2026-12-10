@@ -7,7 +7,7 @@ export const PAST_WINDOW = 14;
  * Converts saved entries into feature matrices (X) and labels (y) for machine learning training.
  *
  * @param {Array} entries - Array of entry objects from the database
-  * @returns {{ X: Array, y: Array, isFeedback: boolean[] }} Features, labels, and which rows came from user feedback
+ * @returns {{ X: Array, y: Array, isFeedback: boolean[] }} Features, labels, and which rows came from user feedback
  */
 export function buildTrainingData(entries) {
   // Throw a TypeError if entries isn't an array

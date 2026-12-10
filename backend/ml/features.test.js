@@ -5,6 +5,7 @@ import {
   extractFeatures,
   countLowDays,
   SYMPTOMS,
+  FEATURE_COUNT,
 } from './features.js';
 import { predict } from './logisticRegression.js';
 
@@ -189,6 +190,15 @@ function assertClose(actual, expected) {
 
 const normalPast = [entry(2, 4, 40, 10)];
 
+// Builds the expected features: 4 changes, one flag per symptom, then low days
+function expected(changes = [0, 0, 0, 0], { symptoms = [], lowDays = 0 } = {}) {
+  return [
+    ...changes,
+    ...SYMPTOMS.map((symptom) => (symptoms.includes(symptom) ? 1 : 0)),
+    lowDays,
+  ];
+}
+
 // extractFeatures: normal cases
 test('extractFeatures matches a hand-worked example', () => {
   // food: (1.4 - 2) / 2 = -0.3, water: 0, activity: (60 - 40) / 40 = 0.5, weight: 0.05
@@ -196,16 +206,16 @@ test('extractFeatures matches a hand-worked example', () => {
   const current = { ...entry(1.4, 4, 60, 10.5), symptoms: [] };
   assertClose(
     extractFeatures(current, normalPast),
-    [-0.3, 0, 0.5, 0.05, 0, 0, 0, 0, 0, 1],
+    expected([-0.3, 0, 0.5, 0.05], { lowDays: 1 }),
   );
 });
 
-test('extractFeatures always returns 10 features', () => {
-  assert.equal(extractFeatures(entry(1, 1, 1, 1), []).length, 10);
+test('extractFeatures always returns one feature per sign', () => {
+  assert.equal(extractFeatures(entry(1, 1, 1, 1), []).length, FEATURE_COUNT);
   assert.equal(
     extractFeatures({ ...entry(1, 1, 1, 1), symptoms: SYMPTOMS }, normalPast)
       .length,
-    10,
+    FEATURE_COUNT,
   );
 });
 
@@ -213,15 +223,12 @@ test('extractFeatures returns 0 changes when there are no past entries', () => {
   const current = { ...entry(5, 5, 5, 5), symptoms: ['vomiting'] };
   assert.deepEqual(
     extractFeatures(current, []),
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+    expected([0, 0, 0, 0], { symptoms: ['vomiting'] }),
   );
 });
 
 test('extractFeatures returns all 0 when the entry matches the baseline', () => {
-  assertClose(
-    extractFeatures(entry(2, 4, 40, 10), normalPast),
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  );
+  assertClose(extractFeatures(entry(2, 4, 40, 10), normalPast), expected());
 });
 
 test('extractFeatures uses the average of several past entries', () => {
@@ -232,7 +239,7 @@ test('extractFeatures uses the average of several past entries', () => {
   ];
   assertClose(
     extractFeatures(entry(1, 4, 40, 10), past),
-    [-0.5, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+    expected([-0.5, 0, 0, 0], { lowDays: 2 }),
   );
 });
 
@@ -250,31 +257,44 @@ test('extractFeatures sets symptom flags in the fixed order', () => {
 test('extractFeatures sets every flag when all symptoms are present', () => {
   const current = { ...entry(2, 4, 40, 10), symptoms: [...SYMPTOMS] };
   assert.deepEqual(
-    extractFeatures(current, normalPast).slice(4, 9),
-    [1, 1, 1, 1, 1],
+    extractFeatures(current, normalPast),
+    expected([0, 0, 0, 0], { symptoms: SYMPTOMS }),
   );
 });
 
 test('extractFeatures treats missing symptoms as none', () => {
   assert.deepEqual(
-    extractFeatures(entry(2, 4, 40, 10), normalPast).slice(4, 9),
-    [0, 0, 0, 0, 0],
+    extractFeatures(entry(2, 4, 40, 10), normalPast),
+    expected(),
   );
 });
 
 test('extractFeatures treats an empty symptoms array as none', () => {
   const current = { ...entry(2, 4, 40, 10), symptoms: [] };
-  assert.deepEqual(
-    extractFeatures(current, normalPast).slice(4, 9),
-    [0, 0, 0, 0, 0],
-  );
+  assert.deepEqual(extractFeatures(current, normalPast), expected());
 });
 
 test('extractFeatures ignores symptoms not on the list', () => {
-  const current = { ...entry(2, 4, 40, 10), symptoms: ['sneezing', 'limping'] };
+  const current = { ...entry(2, 4, 40, 10), symptoms: ['wheezing', 'shaking'] };
+  assert.deepEqual(extractFeatures(current, normalPast), expected());
+});
+
+test('extractFeatures sets flags for the new symptoms', () => {
+  const current = {
+    ...entry(2, 4, 40, 10),
+    symptoms: ['sneezing', 'limping', 'itching'],
+  };
   assert.deepEqual(
-    extractFeatures(current, normalPast).slice(4, 9),
-    [0, 0, 0, 0, 0],
+    extractFeatures(current, normalPast),
+    expected([0, 0, 0, 0], { symptoms: ['sneezing', 'limping', 'itching'] }),
+  );
+});
+
+test('extractFeatures mixes old and new symptoms in the fixed order', () => {
+  const current = { ...entry(2, 4, 40, 10), symptoms: ['itching', 'vomiting'] };
+  assert.deepEqual(
+    extractFeatures(current, normalPast),
+    expected([0, 0, 0, 0], { symptoms: ['vomiting', 'itching'] }),
   );
 });
 
@@ -284,23 +304,20 @@ test('extractFeatures counts a repeated symptom only once', () => {
     symptoms: ['vomiting', 'vomiting'],
   };
   assert.deepEqual(
-    extractFeatures(current, normalPast).slice(4, 9),
-    [0, 1, 0, 0, 0],
+    extractFeatures(current, normalPast),
+    expected([0, 0, 0, 0], { symptoms: ['vomiting'] }),
   );
 });
 
 test('extractFeatures is case-sensitive, so symptoms must be saved lowercase', () => {
   const current = { ...entry(2, 4, 40, 10), symptoms: ['Vomiting'] };
-  assert.deepEqual(
-    extractFeatures(current, normalPast).slice(4, 9),
-    [0, 0, 0, 0, 0],
-  );
+  assert.deepEqual(extractFeatures(current, normalPast), expected());
 });
 
 test('extractFeatures puts low days last', () => {
   const current = entry(1, 4, 40, 10);
   assert.equal(
-    extractFeatures(current, normalPast)[9],
+    extractFeatures(current, normalPast)[FEATURE_COUNT - 1],
     countLowDays(current, normalPast),
   );
 });
@@ -308,17 +325,14 @@ test('extractFeatures puts low days last', () => {
 test('extractFeatures output works with predict', () => {
   const current = { ...entry(1, 4, 40, 10), symptoms: ['not eating'] };
   const features = extractFeatures(current, normalPast);
-  const result = predict(features, new Array(10).fill(0.5), 0);
+  const result = predict(features, new Array(FEATURE_COUNT).fill(0.5), 0);
   assert.ok(result >= 0 && result <= 1);
 });
 
 // extractFeatures: boundary and large inputs
 test('extractFeatures returns 0 for a field whose baseline is 0', () => {
   const past = [entry(2, 4, 0, 10)];
-  assertClose(
-    extractFeatures(entry(2, 4, 30, 10), past),
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  );
+  assertClose(extractFeatures(entry(2, 4, 30, 10), past), expected());
 });
 
 test('extractFeatures returns -1 when the value drops to 0', () => {
@@ -342,7 +356,7 @@ test('extractFeatures handles many past entries', () => {
   }
   assertClose(
     extractFeatures(entry(1, 4, 40, 10), past),
-    [-0.5, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    expected([-0.5, 0, 0, 0], { lowDays: 1 }),
   );
 });
 

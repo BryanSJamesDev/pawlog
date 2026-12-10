@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateEntry } from './validateEntry.js';
-import { extractFeatures } from '../ml/features.js';
+import { validateEntry, MAX_OTHER_LENGTH } from './validateEntry.js';
+import { extractFeatures, SYMPTOMS, FEATURE_COUNT } from '../ml/features.js';
 
 // A valid body like the form would send
 function validBody(overrides = {}) {
@@ -30,6 +30,7 @@ test('validateEntry returns a clean entry for valid input', () => {
     activity: 45,
     weight: 50,
     symptoms: [],
+    otherSymptoms: '',
   });
 });
 
@@ -71,6 +72,20 @@ test('validateEntry lowercases symptoms', () => {
   assert.deepEqual(result.symptoms, ['vomiting', 'low energy']);
 });
 
+test('validateEntry accepts the new symptoms', () => {
+  const result = validateEntry(
+    validBody({ symptoms: ['sneezing', 'limping', 'itching'] }),
+  );
+  assert.deepEqual(result.symptoms, ['sneezing', 'limping', 'itching']);
+});
+
+test('validateEntry lowercases the new symptoms too', () => {
+  const result = validateEntry(
+    validBody({ symptoms: ['Sneezing', 'ITCHING'] }),
+  );
+  assert.deepEqual(result.symptoms, ['sneezing', 'itching']);
+});
+
 test('validateEntry removes duplicate symptoms', () => {
   const result = validateEntry(
     validBody({ symptoms: ['vomiting', 'Vomiting', 'coughing'] }),
@@ -99,6 +114,7 @@ test('validateEntry drops fields users should not control', () => {
     'activity',
     'date',
     'food',
+    'otherSymptoms',
     'petName',
     'petSpecies',
     'symptoms',
@@ -112,6 +128,7 @@ test('validateEntry does not change the original body', () => {
     petName: ' Luna ',
     food: '2',
     symptoms: ['Vomiting'],
+    otherSymptoms: '  red eyes  ',
   });
   const copy = structuredClone(body);
   validateEntry(body);
@@ -119,8 +136,82 @@ test('validateEntry does not change the original body', () => {
 });
 
 test('validateEntry output works with extractFeatures', () => {
-  const clean = validateEntry(validBody({ symptoms: ['Vomiting'] }));
-  assert.equal(extractFeatures(clean, []).length, 10);
+  const clean = validateEntry(
+    validBody({ symptoms: ['Vomiting', 'Itching'], otherSymptoms: 'red eyes' }),
+  );
+  assert.equal(extractFeatures(clean, []).length, FEATURE_COUNT);
+});
+
+// otherSymptoms: normal cases
+test('validateEntry keeps a note for other symptoms', () => {
+  const result = validateEntry(
+    validBody({ otherSymptoms: 'red, watery eyes' }),
+  );
+  assert.equal(result.otherSymptoms, 'red, watery eyes');
+});
+
+test('validateEntry trims the other symptoms note', () => {
+  const result = validateEntry(validBody({ otherSymptoms: '   red eyes   ' }));
+  assert.equal(result.otherSymptoms, 'red eyes');
+});
+
+test('validateEntry treats a missing, null, or blank note as empty', () => {
+  assert.equal(validateEntry(validBody()).otherSymptoms, '');
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: null })).otherSymptoms,
+    '',
+  );
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: '' })).otherSymptoms,
+    '',
+  );
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: '   ' })).otherSymptoms,
+    '',
+  );
+});
+
+test('the other symptoms note does not change the features', () => {
+  const plain = validateEntry(validBody());
+  const withNote = validateEntry(validBody({ otherSymptoms: 'red eyes' }));
+  assert.deepEqual(extractFeatures(withNote, []), extractFeatures(plain, []));
+});
+
+// otherSymptoms: boundary cases
+test('validateEntry allows a note of exactly the max length', () => {
+  const note = 'a'.repeat(MAX_OTHER_LENGTH);
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: note })).otherSymptoms,
+    note,
+  );
+});
+
+test('validateEntry checks the max length after trimming', () => {
+  const note = `  ${'a'.repeat(MAX_OTHER_LENGTH)}  `;
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: note })).otherSymptoms.length,
+    MAX_OTHER_LENGTH,
+  );
+});
+
+test('validateEntry rejects a note over the max length', () => {
+  const note = 'a'.repeat(MAX_OTHER_LENGTH + 1);
+  assert.throws(() => validateEntry(validBody({ otherSymptoms: note })), Error);
+});
+
+test('validateEntry rejects a very long note', () => {
+  const note = 'a'.repeat(100000);
+  assert.throws(() => validateEntry(validBody({ otherSymptoms: note })), Error);
+});
+
+// otherSymptoms: error handling
+test('validateEntry rejects a note that is not text', () => {
+  for (const bad of [123, true, ['red eyes'], { note: 'red eyes' }]) {
+    assert.throws(
+      () => validateEntry(validBody({ otherSymptoms: bad })),
+      Error,
+    );
+  }
 });
 
 // validateEntry: boundary and large inputs
@@ -137,8 +228,10 @@ test('validateEntry allows very large numbers', () => {
 });
 
 test('validateEntry allows every symptom at once', () => {
-  const all = ['not eating', 'vomiting', 'diarrhea', 'low energy', 'coughing'];
-  assert.deepEqual(validateEntry(validBody({ symptoms: all })).symptoms, all);
+  assert.deepEqual(
+    validateEntry(validBody({ symptoms: [...SYMPTOMS] })).symptoms,
+    SYMPTOMS,
+  );
 });
 
 test('validateEntry handles a very long pet name', () => {
@@ -262,11 +355,11 @@ test('validateEntry rejects symptoms that are not strings', () => {
 
 test('validateEntry rejects symptoms not on the list', () => {
   assert.throws(
-    () => validateEntry(validBody({ symptoms: ['sneezing'] })),
+    () => validateEntry(validBody({ symptoms: ['wheezing'] })),
     Error,
   );
   assert.throws(
-    () => validateEntry(validBody({ symptoms: ['vomiting', 'limping'] })),
+    () => validateEntry(validBody({ symptoms: ['vomiting', 'shaking'] })),
     Error,
   );
   assert.throws(() => validateEntry(validBody({ symptoms: [''] })), Error);

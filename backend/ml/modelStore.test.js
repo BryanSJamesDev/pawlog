@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { saveModel, loadModel } from './modelStore.js';
 import { train, predict } from './logisticRegression.js';
 import { buildTrainingData } from './buildTrainingData.js';
+import { FEATURE_COUNT } from './features.js';
 import { generateEntries } from '../seed/generateEntries.js';
 
 // Fake collection that stores documents in memory by _id
@@ -32,8 +33,9 @@ function fakeCollection({ failReplace = false, failFind = false } = {}) {
   };
 }
 
+// A valid model with one weight per feature (0.1, 0.2, 0.3, ...)
 const goodModel = () => ({
-  weights: [0.1, -0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+  weights: Array.from({ length: FEATURE_COUNT }, (_, i) => (i + 1) / 10),
   bias: -0.5,
 });
 
@@ -110,14 +112,20 @@ test('a model trained on seed data can be saved, loaded, and used to predict', a
   assert.ok(probability >= 0 && probability <= 1);
 });
 
+test('a model trained on seed data has one weight per feature', () => {
+  const { X, y } = buildTrainingData(generateEntries({ petCount: 10 }));
+  const model = train(X, y, { learningRate: 0.5, epochs: 50 });
+  assert.equal(model.weights.length, FEATURE_COUNT);
+});
+
 // saveModel: boundary inputs
 test('saveModel accepts weights of exactly 0 and very large values', async () => {
   await saveModel(fakeCollection(), {
-    weights: new Array(10).fill(0),
+    weights: new Array(FEATURE_COUNT).fill(0),
     bias: 0,
   });
   await saveModel(fakeCollection(), {
-    weights: new Array(10).fill(1e6),
+    weights: new Array(FEATURE_COUNT).fill(1e6),
     bias: -1e6,
   });
 });
@@ -141,12 +149,18 @@ test('saveModel rejects a missing model', async () => {
 test('saveModel rejects the wrong number of weights', async () => {
   await assert.rejects(
     () =>
-      saveModel(fakeCollection(), { weights: new Array(9).fill(0), bias: 0 }),
+      saveModel(fakeCollection(), {
+        weights: new Array(FEATURE_COUNT - 1).fill(0),
+        bias: 0,
+      }),
     TypeError,
   );
   await assert.rejects(
     () =>
-      saveModel(fakeCollection(), { weights: new Array(11).fill(0), bias: 0 }),
+      saveModel(fakeCollection(), {
+        weights: new Array(FEATURE_COUNT + 1).fill(0),
+        bias: 0,
+      }),
     TypeError,
   );
   await assert.rejects(
@@ -157,7 +171,7 @@ test('saveModel rejects the wrong number of weights', async () => {
 
 test('saveModel rejects weights that are not finite numbers', async () => {
   const bad = (value) => {
-    const weights = new Array(10).fill(0);
+    const weights = new Array(FEATURE_COUNT).fill(0);
     weights[3] = value;
     return { weights, bias: 0 };
   };
@@ -202,10 +216,19 @@ test('loadModel rejects a bad collection', async () => {
 
 test('loadModel rejects a saved model with the wrong number of weights', async () => {
   const collection = fakeCollection();
-  // An old model saved before the features changed
   collection.store.set('health-alerts', {
     _id: 'health-alerts',
-    weights: new Array(9).fill(0),
+    weights: new Array(FEATURE_COUNT - 1).fill(0),
+    bias: 0,
+  });
+  await assert.rejects(() => loadModel(collection), /invalid/);
+});
+
+test('loadModel rejects an old 10-weight model saved before the new symptoms', async () => {
+  const collection = fakeCollection();
+  collection.store.set('health-alerts', {
+    _id: 'health-alerts',
+    weights: new Array(10).fill(0.5),
     bias: 0,
   });
   await assert.rejects(() => loadModel(collection), /invalid/);
@@ -215,13 +238,13 @@ test('loadModel rejects a saved model with bad values', async () => {
   const collection = fakeCollection();
   collection.store.set('health-alerts', {
     _id: 'health-alerts',
-    weights: new Array(10).fill('x'),
+    weights: new Array(FEATURE_COUNT).fill('x'),
     bias: 0,
   });
   await assert.rejects(() => loadModel(collection), /invalid/);
   collection.store.set('health-alerts', {
     _id: 'health-alerts',
-    weights: new Array(10).fill(0),
+    weights: new Array(FEATURE_COUNT).fill(0),
   });
   await assert.rejects(() => loadModel(collection), /invalid/);
 });

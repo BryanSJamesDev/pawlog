@@ -4,6 +4,7 @@ import { trainFromEntries, seededRandom } from './trainModel.js';
 import { saveModel, loadModel } from './modelStore.js';
 import { generateEntries } from '../seed/generateEntries.js';
 import { trainTestSplit } from './logisticRegression.js';
+import { SYMPTOMS, FEATURE_COUNT } from './features.js';
 
 // Seeded random: same numbers every run, so results can be compared
 function seeded(seed) {
@@ -47,7 +48,7 @@ const seedData = generateEntries({
 // trainFromEntries: normal cases
 test('trainFromEntries returns a model, an accuracy, and a training count', () => {
   const result = trainFromEntries(seedData, { random: seeded(1) });
-  assert.equal(result.model.weights.length, 10);
+  assert.equal(result.model.weights.length, FEATURE_COUNT);
   assert.ok(Number.isFinite(result.model.bias));
   assert.ok(result.accuracy >= 0 && result.accuracy <= 1);
   assert.equal(typeof result.trainedOn, 'number');
@@ -66,6 +67,17 @@ test('trainFromEntries scores well on unseen seed data', () => {
     random: seeded(4),
   });
   assert.ok(result.accuracy > 0.75, `accuracy was ${result.accuracy}`);
+});
+
+test('the model learns the new symptoms as warning signs from seed data', () => {
+  const result = trainFromEntries(generateEntries({ random: seeded(3) }), {
+    random: seeded(4),
+  });
+  // Symptom flags start after the 4 change-from-normal features
+  for (const symptom of ['sneezing', 'limping', 'itching']) {
+    const weight = result.model.weights[4 + SYMPTOMS.indexOf(symptom)];
+    assert.ok(weight > 0, `${symptom} weight was ${weight}`);
+  }
 });
 
 test('unlabeled entries are not counted as training rows', () => {
@@ -294,7 +306,7 @@ test('trainFromEntries: works with a very large feedback weight', () => {
   const result = trainFromEntries(makePetHistory(60, 3), {
     feedbackWeight: 1000,
   });
-  assert.equal(result.model.weights.length, 10);
+  assert.equal(result.model.weights.length, FEATURE_COUNT);
 });
 
 test('trainFromEntries: needs enough seed rows, not counting feedback', () => {

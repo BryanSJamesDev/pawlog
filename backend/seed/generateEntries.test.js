@@ -6,7 +6,7 @@ import {
   makeDay,
   generateEntries,
 } from './generateEntries.js';
-import { SYMPTOMS, extractFeatures } from '../ml/features.js';
+import { SYMPTOMS, FEATURE_COUNT, extractFeatures } from '../ml/features.js';
 import { train, accuracy, trainTestSplit } from '../ml/logisticRegression.js';
 
 // Fake random that always returns the same value
@@ -228,13 +228,17 @@ test('makeDay healthy day at the low end is 90% of normal with one symptom', () 
 
 test('makeDay sick day matches hand-worked values', () => {
   // food 3*0.5, water 4*0.95, activity 60*0.45, weight 50*0.985
-  // 0.5 is not below 0.5, so 2 symptoms starting at index 2
+  // 0.5 is not below 0.5, so 2 symptoms starting halfway through the list
+  const start = Math.floor(0.5 * SYMPTOMS.length);
   const day = makeDay(testPet, testDate, true, always(0.5));
   assertNear(day.food, 1.5);
   assertNear(day.water, 3.8);
   assert.equal(day.activity, 27);
   assertNear(day.weight, 49.25);
-  assert.deepEqual(day.symptoms, ['diarrhea', 'low energy']);
+  assert.deepEqual(day.symptoms, [
+    SYMPTOMS[start],
+    SYMPTOMS[(start + 1) % SYMPTOMS.length],
+  ]);
   assert.equal(day.needsAttention, true);
 });
 
@@ -248,9 +252,9 @@ test('makeDay sick day at the low end has one symptom', () => {
 });
 
 test('makeDay wraps around the symptom list for the second symptom', () => {
-  // start = floor(0.9 * 5) = 4 (coughing), next wraps to 0 (not eating)
-  const day = makeDay(testPet, testDate, true, always(0.9));
-  assert.deepEqual(day.symptoms, ['coughing', 'not eating']);
+  // random just under 1 starts at the last symptom, then wraps to the first
+  const day = makeDay(testPet, testDate, true, always(0.999));
+  assert.deepEqual(day.symptoms, [SYMPTOMS[SYMPTOMS.length - 1], SYMPTOMS[0]]);
 });
 
 test('makeDay copies the pet info and date into the entry', () => {
@@ -329,7 +333,7 @@ test('makeDay symptoms are always from the list, lowercase, and not repeated', (
 test('makeDay output works with extractFeatures', () => {
   const past = [makeDay(testPet, new Date('2026-10-31'), false)];
   const today = makeDay(testPet, testDate, true);
-  assert.equal(extractFeatures(today, past).length, 10);
+  assert.equal(extractFeatures(today, past).length, FEATURE_COUNT);
 });
 
 test('makeDay does not change the pet', () => {
@@ -481,6 +485,14 @@ test('generateEntries spreads pets across 10 seed users', () => {
   assert.equal(userIds.size, 10);
 });
 
+test('generateEntries uses the new symptoms in the seed data', () => {
+  const entries = generateEntries({ petCount: 200, random: seeded(5) });
+  const seen = new Set(entries.flatMap((e) => e.symptoms));
+  for (const symptom of ['sneezing', 'limping', 'itching']) {
+    assert.ok(seen.has(symptom), `${symptom} never appeared`);
+  }
+});
+
 test('with no sickness and no noise, nothing needs attention', () => {
   const entries = generateEntries({ sickChance: 0, labelNoise: 0 });
   assert.ok(entries.every((e) => e.needsAttention === false));
@@ -581,7 +593,7 @@ test('every generated entry works with extractFeatures', () => {
       .slice(0, i)
       .filter((e) => e.petName === pet)
       .slice(-14);
-    assert.equal(extractFeatures(entries[i], past).length, 10);
+    assert.equal(extractFeatures(entries[i], past).length, FEATURE_COUNT);
   }
 });
 

@@ -1,5 +1,8 @@
 import { SYMPTOMS } from '../ml/features.js';
 
+// Longest note allowed for symptoms not on the list
+export const MAX_OTHER_LENGTH = 200;
+
 /**
  * Converts a form value to a number 0 or higher.
  * Rejects blanks, null, and true/false instead of turning them into 0 or 1.
@@ -91,6 +94,20 @@ export function validateEntry(body) {
     symptoms = [...new Set(symptoms)];
   }
 
+  // Validate the optional note for symptoms not on the list
+  let otherSymptoms = '';
+  if (body.otherSymptoms !== undefined && body.otherSymptoms !== null) {
+    if (typeof body.otherSymptoms !== 'string') {
+      throw new Error('Invalid otherSymptoms: must be text.');
+    }
+    otherSymptoms = body.otherSymptoms.trim();
+    if (otherSymptoms.length > MAX_OTHER_LENGTH) {
+      throw new Error(
+        `Invalid otherSymptoms: must be ${MAX_OTHER_LENGTH} characters or fewer.`,
+      );
+    }
+  }
+
   // Return only the fields the user is allowed to set.
   // The route adds userId, predictedProbability, and needsAttention itself.
   return {
@@ -102,5 +119,6 @@ export function validateEntry(body) {
     activity,
     weight,
     symptoms,
+    otherSymptoms,
   };
 }
