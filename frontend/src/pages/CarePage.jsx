@@ -27,6 +27,7 @@ export default function CarePage() {
   const [error, setError] = useState('');
   const [editingTask, setEditingTask] = useState(null);
   const [formKey, setFormKey] = useState(0);
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     async function loadAll() {
@@ -45,6 +46,14 @@ export default function CarePage() {
     }
     loadAll();
   }, []);
+
+  useEffect(() => {
+    if (!message) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setMessage(''), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   async function reloadTasks() {
     const data = await getJson(
@@ -75,6 +84,7 @@ export default function CarePage() {
       await reloadTasks();
       setEditingTask(null);
       setFormKey((k) => k + 1);
+      setMessage(isEditing ? 'Task updated.' : 'Task added.');
     } catch (err) {
       setError(err.message);
     }
@@ -152,6 +162,12 @@ export default function CarePage() {
       {error && (
         <p className="care-error" role="alert">
           {error}
+        </p>
+      )}
+
+      {message && (
+        <p className="care-success" role="status">
+          {message}
         </p>
       )}
 
