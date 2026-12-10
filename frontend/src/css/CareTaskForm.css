@@ -57,3 +57,14 @@
     grid-template-columns: 1fr;
   }
 }
+
+.care-task-form-required-note {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.care-task-form-required {
+  color: var(--color-alert);
+  font-weight: 700;
+}
