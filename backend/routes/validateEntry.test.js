@@ -80,7 +80,9 @@ test('validateEntry accepts the new symptoms', () => {
 });
 
 test('validateEntry lowercases the new symptoms too', () => {
-  const result = validateEntry(validBody({ symptoms: ['Sneezing', 'ITCHING'] }));
+  const result = validateEntry(
+    validBody({ symptoms: ['Sneezing', 'ITCHING'] }),
+  );
   assert.deepEqual(result.symptoms, ['sneezing', 'itching']);
 });
 
@@ -142,7 +144,9 @@ test('validateEntry output works with extractFeatures', () => {
 
 // otherSymptoms: normal cases
 test('validateEntry keeps a note for other symptoms', () => {
-  const result = validateEntry(validBody({ otherSymptoms: 'red, watery eyes' }));
+  const result = validateEntry(
+    validBody({ otherSymptoms: 'red, watery eyes' }),
+  );
   assert.equal(result.otherSymptoms, 'red, watery eyes');
 });
 
@@ -153,9 +157,18 @@ test('validateEntry trims the other symptoms note', () => {
 
 test('validateEntry treats a missing, null, or blank note as empty', () => {
   assert.equal(validateEntry(validBody()).otherSymptoms, '');
-  assert.equal(validateEntry(validBody({ otherSymptoms: null })).otherSymptoms, '');
-  assert.equal(validateEntry(validBody({ otherSymptoms: '' })).otherSymptoms, '');
-  assert.equal(validateEntry(validBody({ otherSymptoms: '   ' })).otherSymptoms, '');
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: null })).otherSymptoms,
+    '',
+  );
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: '' })).otherSymptoms,
+    '',
+  );
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: '   ' })).otherSymptoms,
+    '',
+  );
 });
 
 test('the other symptoms note does not change the features', () => {
@@ -167,7 +180,10 @@ test('the other symptoms note does not change the features', () => {
 // otherSymptoms: boundary cases
 test('validateEntry allows a note of exactly the max length', () => {
   const note = 'a'.repeat(MAX_OTHER_LENGTH);
-  assert.equal(validateEntry(validBody({ otherSymptoms: note })).otherSymptoms, note);
+  assert.equal(
+    validateEntry(validBody({ otherSymptoms: note })).otherSymptoms,
+    note,
+  );
 });
 
 test('validateEntry checks the max length after trimming', () => {
@@ -191,7 +207,10 @@ test('validateEntry rejects a very long note', () => {
 // otherSymptoms: error handling
 test('validateEntry rejects a note that is not text', () => {
   for (const bad of [123, true, ['red eyes'], { note: 'red eyes' }]) {
-    assert.throws(() => validateEntry(validBody({ otherSymptoms: bad })), Error);
+    assert.throws(
+      () => validateEntry(validBody({ otherSymptoms: bad })),
+      Error,
+    );
   }
 });
 

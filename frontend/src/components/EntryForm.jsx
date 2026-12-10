@@ -192,7 +192,10 @@ export default function EntryForm({
       <div className="entry-grid">
         <div className="entry-field">
           <label htmlFor="petName">
-            Pet Name <span className="entry-required" aria-hidden="true">*</span>
+            Pet Name{' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="petName"
@@ -224,7 +227,10 @@ export default function EntryForm({
 
         <div className="entry-field">
           <label htmlFor="date">
-            Date <span className="entry-required" aria-hidden="true">*</span>
+            Date{' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="date"
@@ -240,7 +246,10 @@ export default function EntryForm({
 
         <div className="entry-field">
           <label htmlFor="food">
-            Food (cups) <span className="entry-required" aria-hidden="true">*</span>
+            Food (cups){' '}
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="food"
@@ -259,7 +268,9 @@ export default function EntryForm({
         <div className="entry-field">
           <label htmlFor="water">
             Water (cups){' '}
-            <span className="entry-required" aria-hidden="true">*</span>
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="water"
@@ -278,7 +289,9 @@ export default function EntryForm({
         <div className="entry-field">
           <label htmlFor="activity">
             Exercise (minutes){' '}
-            <span className="entry-required" aria-hidden="true">*</span>
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="activity"
@@ -297,7 +310,9 @@ export default function EntryForm({
         <div className="entry-field">
           <label htmlFor="weight">
             Weight (lbs){' '}
-            <span className="entry-required" aria-hidden="true">*</span>
+            <span className="entry-required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="weight"

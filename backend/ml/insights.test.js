@@ -178,7 +178,10 @@ test('topReasons: rejects bad arrays', () => {
 });
 
 test('topReasons: rejects the wrong number of features', () => {
-  assert.throws(() => topReasons(ZEROS.slice(0, FEATURE_COUNT - 1), ZEROS), Error);
+  assert.throws(
+    () => topReasons(ZEROS.slice(0, FEATURE_COUNT - 1), ZEROS),
+    Error,
+  );
   assert.throws(() => topReasons(ZEROS, [...ZEROS, 0]), Error);
 });
 

@@ -76,7 +76,10 @@ router.post('/retrain', async (req, res) => {
     try {
       oldModel = await loadModel(db.collection('models'));
     } catch (error) {
-      console.warn('Old model could not be loaded, retraining from scratch', error);
+      console.warn(
+        'Old model could not be loaded, retraining from scratch',
+        error,
+      );
     }
 
     // Load every entry (all users plus seed data so everyone's feedback helps)
@@ -108,7 +111,12 @@ router.post('/retrain', async (req, res) => {
           .limit(PAST_WINDOW + 1)
           .toArray();
 
-        const insight = petInsight(latest, past, oldModel ?? null, result.model);
+        const insight = petInsight(
+          latest,
+          past,
+          oldModel ?? null,
+          result.model,
+        );
 
         // Add the vet's contact info from the pet's profile, if it's saved
         const profile = await db

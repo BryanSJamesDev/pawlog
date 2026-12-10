@@ -263,7 +263,10 @@ test('extractFeatures sets every flag when all symptoms are present', () => {
 });
 
 test('extractFeatures treats missing symptoms as none', () => {
-  assert.deepEqual(extractFeatures(entry(2, 4, 40, 10), normalPast), expected());
+  assert.deepEqual(
+    extractFeatures(entry(2, 4, 40, 10), normalPast),
+    expected(),
+  );
 });
 
 test('extractFeatures treats an empty symptoms array as none', () => {

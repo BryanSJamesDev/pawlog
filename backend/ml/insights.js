@@ -126,7 +126,9 @@ export function topReasons(features, weights, limit = 3) {
     features.length !== SIGN_NAMES.length ||
     weights.length !== SIGN_NAMES.length
   ) {
-    throw new Error(`Features and weights must each have ${SIGN_NAMES.length} values`);
+    throw new Error(
+      `Features and weights must each have ${SIGN_NAMES.length} values`,
+    );
   }
 
   checkLimit(limit);
@@ -206,7 +208,8 @@ export function nextStep(chance) {
     return {
       level: 'medium',
       label: 'Keep an eye on it',
-      advice: 'Log again tomorrow. If it keeps up for a day or two, call your vet.',
+      advice:
+        'Log again tomorrow. If it keeps up for a day or two, call your vet.',
     };
   }
 
