@@ -66,3 +66,22 @@ select {
     padding: 1rem;
   }
 }
+
+/* Hover and focus feedback */
+button {
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+button:not(:disabled):hover {
+  filter: brightness(1.25);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.85);
+}
