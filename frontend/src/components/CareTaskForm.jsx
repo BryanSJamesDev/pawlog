@@ -31,6 +31,10 @@ function CareTaskForm({ pets, initialTask, onSave, onCancel }) {
 
   return (
     <form className="care-task-form" onSubmit={handleSubmit}>
+      <p className="care-task-form-required-note">
+        Fields marked <span className="care-task-form-required">*</span> are
+        required.
+      </p>
       <div className="care-task-form-grid">
         <label className="care-task-form-field">
           Pet
@@ -59,7 +63,12 @@ function CareTaskForm({ pets, initialTask, onSave, onCancel }) {
         </label>
 
         <label className="care-task-form-field">
-          What needs doing
+          <span>
+            What needs doing{' '}
+            <span className="care-task-form-required" aria-hidden="true">
+              *
+            </span>
+          </span>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -69,7 +78,12 @@ function CareTaskForm({ pets, initialTask, onSave, onCancel }) {
         </label>
 
         <label className="care-task-form-field">
-          {repeat === 'none' ? 'Due date' : 'First due date'}
+          <span>
+            {repeat === 'none' ? 'Due date' : 'First due date'}{' '}
+            <span className="care-task-form-required" aria-hidden="true">
+              *
+            </span>
+          </span>
           <input
             type="date"
             value={dueDate}
