@@ -76,3 +76,10 @@
   font-size: 0.9rem;
   margin: 0;
 }
+
+/* The other symptoms note: same red pill, but keep the user's own wording */
+.entry-tag-other {
+  text-transform: none;
+  max-width: 16rem;
+  white-space: normal;
+}
