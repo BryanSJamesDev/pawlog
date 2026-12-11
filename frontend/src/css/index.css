@@ -1,13 +1,15 @@
 /* PawLog theme: colors and fonts from the design mockups */
+/* Text colors are darkened to meet the WCAG 4.5:1 contrast ratio */
 :root {
   --color-primary: #1e3a8a;
-  --color-highlight: #3b9edb;
-  --color-alert: #e5484d;
-  --color-healthy: #2e9e6b;
+  --color-highlight: #1d6fa8;
+  --color-alert: #c0272d;
+  --color-healthy: #1f7a52;
+  --color-warning: #b45309;
   --color-background: #f7f9fc;
   --color-surface: #ffffff;
   --color-text: #1f2937;
-  --color-text-muted: #6b7280;
+  --color-text-muted: #4b5563;
   --color-border: #e5e7eb;
   --color-alert-soft: #fdecec;
   --color-highlight-soft: #eaf3fb;
