@@ -56,7 +56,7 @@
 }
 
 .care-task-actions .care-task-delete {
-  color: #b42318;
+  color: var(--color-alert);
   border-color: #f0c4c0;
 }
 
