@@ -87,3 +87,13 @@ button:not(:disabled):hover {
 button:not(:disabled):active {
   filter: brightness(0.85);
 }
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
