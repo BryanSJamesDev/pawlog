@@ -14,3 +14,13 @@
 .pets-list-title {
   margin-top: 32px;
 }
+
+.pets-success {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-success, #1f7a3d);
+  border-radius: 10px;
+  background: var(--color-success-soft, #e8f5ec);
+  color: var(--color-success, #1f7a3d);
+  font-weight: 600;
+}

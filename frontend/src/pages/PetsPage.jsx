@@ -14,6 +14,7 @@ export default function PetsPage() {
   const [error, setError] = useState('');
   const [editingPet, setEditingPet] = useState(null);
   const [formKey, setFormKey] = useState(0);
+  const [message, setMessage] = useState('');
 
   useEffect(() => {
     async function loadPets() {
@@ -32,6 +33,14 @@ export default function PetsPage() {
     }
     loadPets();
   }, []);
+
+  useEffect(() => {
+    if (!message) {
+      return undefined;
+    }
+    const timer = setTimeout(() => setMessage(''), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   async function handleSave(values) {
     setError('');
@@ -59,6 +68,7 @@ export default function PetsPage() {
       );
       setEditingPet(null);
       setFormKey((k) => k + 1);
+      setMessage(isEditing ? 'Pet updated.' : 'Pet added.');
     } catch (err) {
       setError(err.message);
     }
@@ -103,6 +113,12 @@ export default function PetsPage() {
       {error && (
         <p className="pets-error" role="alert">
           {error}
+        </p>
+      )}
+
+      {message && (
+        <p className="pets-success" role="status">
+          {message}
         </p>
       )}
 
