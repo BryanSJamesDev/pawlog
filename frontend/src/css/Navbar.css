@@ -31,6 +31,7 @@
   width: 1.6rem;
   height: 1.6rem;
 }
+
 .navbar-links {
   display: flex;
   gap: 0.5rem;
@@ -97,7 +98,7 @@
   font-weight: 700;
 }
 
-/* Phones and small screens */
+/* Phones and small screens: links wrap to a second row and stay easy to tap */
 @media (max-width: 600px) {
   .navbar {
     flex-wrap: wrap;
@@ -108,6 +109,11 @@
   .navbar-user {
     margin-left: auto;
     gap: 0.5rem;
+  }
+
+  .navbar-user button {
+    min-height: 40px;
+    padding: 0.4rem 0.6rem;
   }
 
   .navbar nav {
@@ -121,21 +127,11 @@
   }
 
   .navbar-links a {
-    padding: 0.4rem 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0.4rem 0.7rem;
     font-size: 0.9rem;
-  }
-}
-
-/* Keep all nav links on one row on phones */
-@media (max-width: 600px) {
-  .navbar-links {
-    flex-wrap: nowrap;
-    gap: 0.1rem;
-  }
-
-  .navbar-links a {
-    padding: 0.4rem 0.45rem;
-    font-size: 0.85rem;
     white-space: nowrap;
   }
 }

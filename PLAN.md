@@ -73,6 +73,7 @@ pawlog/
 ## Day 1 – Wed, Nov 4: Setup + Design Doc
 
 **Shared**
+
 - [x] Create GitHub repo, add MIT license and `.gitignore` (include `.env` and `node_modules`)
 - [x] Set up the MongoDB Atlas cluster and share access
 - [x] Create `backend/` (Express) and `frontend/` (Vite + React), each with its own `package.json`
@@ -80,10 +81,12 @@ pawlog/
 - [ ] Delete leftover starter files right away
 
 **Eleah**
+
 - [x] Design doc: project description, personas, user stories
 - [x] Mockups: all 9 screens, made in Figma and added to the design doc
 
 **Bryan**
+
 - [ ] Review his user stories and screens in the design doc
 - [ ] Plan the `pets` and `careTasks` fields
 
@@ -94,17 +97,20 @@ pawlog/
 ## Day 2 – Thu, Nov 5: Backend + Data
 
 **Eleah**
+
 - [x] `entries` collection + full CRUD routes (GET, POST, PUT, DELETE, with input validation)
 - [x] Passport auth: register, login, logout, and `/api/auth/me` (passport-local, express-session, bcrypt)
 - [x] Seed data generator: 1,500 labeled health entries ("needs attention" or "normal", with noise)
 - [x] Seed script: 1,500 entries saved to Mongo (`npm run seed`)
 
 **Bryan**
+
 - [ ] `pets` collection + full CRUD routes
 - [ ] `careTasks` collection + full CRUD routes
 - [ ] Seed script for pets and care tasks
 
 **Both**
+
 - [ ] Protect routes so users only see their own data
 - [ ] Test every route with Postman or curl (Eleah's entries and auth routes done)
 
@@ -115,16 +121,19 @@ pawlog/
 ## Day 3 – Fri, Nov 6: Frontend
 
 **Eleah**
+
 - [ ] Login and Register pages
 - [ ] `EntryForm` (create + edit)
 - [ ] `EntryList` with filters (pet, date range, symptom) + delete
 
 **Bryan**
+
 - [ ] `PetForm` and `PetList`
 - [ ] `CareTaskForm` and `CareTaskList`
 - [ ] `CareDashboard` (upcoming and overdue tasks)
 
 **Both**
+
 - [ ] React Router setup and a shared navbar
 - [ ] Each component gets its own `.css` file and PropTypes
 
@@ -135,6 +144,7 @@ pawlog/
 ## Day 4 – Sat, Nov 7: ML + Polish
 
 **Eleah**
+
 - [x] Feature extraction: distance from each pet's 14-day normal, symptom flags, low days in a row
 - [x] Logistic regression from scratch (gradient descent)
 - [x] Train/test split and accuracy score
@@ -145,6 +155,7 @@ pawlog/
 - [ ] Chart.js trend chart (weight and eating), if time allows
 
 **Bryan**
+
 - [ ] Repeat schedules for care tasks (daily, weekly, yearly)
 - [ ] Instructions / How to Use page (rubric points)
 - [ ] "Not veterinary advice" note
@@ -157,12 +168,14 @@ pawlog/
 ## Day 5 – Sun, Nov 8: Deploy + Deliverables
 
 **Morning**
+
 - [ ] Run ESLint (zero errors) and Prettier on everything
 - [ ] Remove unused code and files
 - [ ] Deploy (e.g. Render) with env variables set there, not in code
 - [ ] Test every feature on the live site
 
 **Afternoon**
+
 - [ ] Final README: author, class link, objective, screenshot, build instructions
 - [ ] Slides
 - [ ] Record a short narrated demo video, with **both of us** presenting, and make it public

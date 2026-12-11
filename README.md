@@ -30,9 +30,11 @@ Includes the project description, user personas, user stories, and design mockup
 ![PawLog Alerts page showing a flagged entry and model accuracy](images/alerts.png)
 
 ## Live Site
+
 [PawLog](https://pawlog-c6n1.onrender.com/)
 
 ## YouTube Link
+
 Please see our walk-through of our website at the following YouTube Link:
 [YouTube](https://www.youtube.com/watch?v=oe3iXFpLbGs)
 
