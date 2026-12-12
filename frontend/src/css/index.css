@@ -97,3 +97,14 @@ textarea:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* Heading font */
+h1,
+h2,
+h3 {
+  font-family:
+    'Poppins',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
