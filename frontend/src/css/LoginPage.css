@@ -122,3 +122,13 @@
   color: var(--color-text-muted);
   margin: -0.5rem 0 1.25rem;
 }
+
+.log-hint {
+  color: var(--color-text-muted);
+  margin: 0 0 1.5rem;
+}
+
+.log-hint a {
+  color: var(--color-highlight);
+  font-weight: 600;
+}
