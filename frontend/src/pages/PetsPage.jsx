@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import PetForm from '../components/PetForm.jsx';
 import PetList from '../components/PetList.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import '../css/PetsPage.css';
 
 function sortByName(pets) {
@@ -15,6 +16,8 @@ export default function PetsPage() {
   const [editingPet, setEditingPet] = useState(null);
   const [formKey, setFormKey] = useState(0);
   const [message, setMessage] = useState('');
+  // The pet waiting for the user to confirm the delete
+  const [petToDelete, setPetToDelete] = useState(null);
 
   useEffect(() => {
     async function loadPets() {
@@ -74,11 +77,15 @@ export default function PetsPage() {
     }
   }
 
-  async function handleDelete(pet) {
-    if (!window.confirm(`Delete ${pet.name}?`)) {
-      return;
-    }
+  // Clicking Delete opens the confirm pop-up instead of deleting right away
+  function handleDelete(pet) {
+    setPetToDelete(pet);
+  }
 
+  // Runs when the user presses Delete in the pop-up
+  async function confirmDelete() {
+    const pet = petToDelete;
+    setPetToDelete(null);
     setError('');
 
     try {
@@ -136,6 +143,18 @@ export default function PetsPage() {
       ) : (
         <PetList pets={pets} onEdit={handleEdit} onDelete={handleDelete} />
       )}
+
+      <ConfirmDialog
+        open={petToDelete !== null}
+        title={petToDelete ? `Delete ${petToDelete.name}?` : 'Delete this pet?'}
+        message={
+          petToDelete
+            ? `${petToDelete.name} will be removed from your pets. Their past health entries will stay in Health History.`
+            : ''
+        }
+        onConfirm={confirmDelete}
+        onCancel={() => setPetToDelete(null)}
+      />
     </section>
   );
 }
