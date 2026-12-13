@@ -3,6 +3,9 @@ import { SYMPTOMS } from '../ml/features.js';
 // Longest note allowed for symptoms not on the list
 export const MAX_OTHER_LENGTH = 200;
 
+// One day of slack, since the user's "today" can be ahead of the server's in UTC
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Converts a form value to a number 0 or higher.
  * Rejects blanks, null, and true/false instead of turning them into 0 or 1.
@@ -63,6 +66,11 @@ export function validateEntry(body) {
   const date = new Date(body.date);
   if (Number.isNaN(date.getTime())) {
     throw new Error('Invalid date: must be a valid date representation.');
+  }
+
+  // A health entry can't be for a day that hasn't happened yet
+  if (date.getTime() > Date.now() + ONE_DAY_MS) {
+    throw new Error('Invalid date: can’t be in the future.');
   }
 
   // Validate and convert numerical metrics (food, water, activity, weight)

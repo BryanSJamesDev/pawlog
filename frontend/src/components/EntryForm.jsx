@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import '../css/EntryForm.css';
 import { SPECIES } from '../utils/petIcon.js';
@@ -41,6 +41,11 @@ function findProblems(values) {
     } else if (NUMBER_FIELDS.includes(field.name) && Number(value) < 0) {
       problems[field.name] = `${field.label} can’t be negative`;
     }
+  }
+
+  // You can't log how your pet is doing on a day that hasn't happened yet
+  if (!problems.date && values.date > todayLocal()) {
+    problems.date = 'Date can’t be in the future';
   }
 
   return problems;
@@ -96,12 +101,29 @@ export default function EntryForm({
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  // null while loading, then the user's pets (empty if none or if loading failed)
+  const [pets, setPets] = useState(null);
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
+  // Load the user's pets for the pet dropdown
+  useEffect(() => {
+    async function loadPets() {
+      try {
+        const response = await fetch('/api/pets');
+        if (!response.ok) {
+          throw new Error('Could not load pets');
+        }
+        const data = await response.json();
+        setPets(Array.isArray(data) ? data : []);
+      } catch {
+        // If pets can't load, fall back to typing the name
+        setPets([]);
+      }
+    }
+    loadPets();
+  }, []);
 
-    // Remove this field's error as soon as they change it
+  // Remove a field's error as soon as the user changes it
+  function clearFieldError(name) {
     setFieldErrors((current) => {
       if (!current[name]) {
         return current;
@@ -110,6 +132,26 @@ export default function EntryForm({
       delete next[name];
       return next;
     });
+  }
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+    clearFieldError(name);
+  }
+
+  // Picking a pet also fills in its species, if it's one the form knows
+  function handlePetChoice(event) {
+    const petName = event.target.value;
+    const pet = pets?.find((p) => p.name === petName);
+    const knownSpecies = SPECIES.some((s) => s.value === pet?.species);
+
+    setValues((current) => ({
+      ...current,
+      petName,
+      petSpecies: knownSpecies ? pet.species : current.petSpecies,
+    }));
+    clearFieldError('petName');
   }
 
   function toggleSymptom(symptom) {
@@ -161,6 +203,16 @@ export default function EntryForm({
     ) : null;
   }
 
+  // Pet names for the dropdown. When editing an old entry whose pet
+  // isn't on the Pets page anymore, keep its name as an option.
+  const petNames = pets ? pets.map((p) => p.name) : [];
+  if (values.petName && !petNames.includes(values.petName)) {
+    petNames.push(values.petName);
+  }
+
+  // Use a dropdown while loading or when there are pets, a text box if there are none
+  const useDropdown = pets === null || petNames.length > 0;
+
   const problemList = Object.values(fieldErrors);
 
   return (
@@ -192,20 +244,41 @@ export default function EntryForm({
       <div className="entry-grid">
         <div className="entry-field">
           <label htmlFor="petName">
-            Pet Name{' '}
+            Pet{' '}
             <span className="entry-required" aria-hidden="true">
               *
             </span>
           </label>
-          <input
-            id="petName"
-            name="petName"
-            type="text"
-            value={values.petName}
-            onChange={handleChange}
-            required
-            {...errorProps('petName')}
-          />
+          {useDropdown ? (
+            <select
+              id="petName"
+              name="petName"
+              value={values.petName}
+              onChange={handlePetChoice}
+              disabled={pets === null}
+              required
+              {...errorProps('petName')}
+            >
+              <option value="">
+                {pets === null ? 'Loading your pets...' : 'Choose a pet'}
+              </option>
+              {petNames.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id="petName"
+              name="petName"
+              type="text"
+              value={values.petName}
+              onChange={handleChange}
+              required
+              {...errorProps('petName')}
+            />
+          )}
           {renderFieldError('petName')}
         </div>
 
@@ -236,6 +309,7 @@ export default function EntryForm({
             id="date"
             name="date"
             type="date"
+            max={todayLocal()}
             value={values.date}
             onChange={handleChange}
             required

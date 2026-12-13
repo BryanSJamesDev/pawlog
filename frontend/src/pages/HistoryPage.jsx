@@ -4,6 +4,8 @@ import EntryTable from '../components/EntryTable.jsx';
 import EntryFilters from '../components/EntryFilters.jsx';
 import EntryForm from '../components/EntryForm.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import { formatDate } from '../utils/formatDate.js';
 import '../css/HistoryPage.css';
 
 const NO_FILTERS = { pet: '', from: '', to: '', symptom: '' };
@@ -30,6 +32,8 @@ export default function HistoryPage() {
   const [error, setError] = useState('');
   const [filters, setFilters] = useState(NO_FILTERS);
   const [editingEntry, setEditingEntry] = useState(null);
+  // The entry waiting for the user to confirm the delete
+  const [entryToDelete, setEntryToDelete] = useState(null);
 
   useEffect(() => {
     async function loadEntries() {
@@ -49,11 +53,15 @@ export default function HistoryPage() {
     loadEntries();
   }, []);
 
-  async function handleDelete(entry) {
-    if (!window.confirm(`Delete ${entry.petName}’s entry?`)) {
-      return;
-    }
+  // Clicking Delete opens the confirm pop-up instead of deleting right away
+  function handleDelete(entry) {
+    setEntryToDelete(entry);
+  }
 
+  // Runs when the user presses Delete in the pop-up
+  async function confirmDelete() {
+    const entry = entryToDelete;
+    setEntryToDelete(null);
     setError('');
 
     try {
@@ -180,6 +188,18 @@ export default function HistoryPage() {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={entryToDelete !== null}
+        title="Delete this entry?"
+        message={
+          entryToDelete
+            ? `${entryToDelete.petName}’s entry from ${formatDate(entryToDelete.date)} will be removed. This can’t be undone.`
+            : ''
+        }
+        onConfirm={confirmDelete}
+        onCancel={() => setEntryToDelete(null)}
+      />
     </section>
   );
 }

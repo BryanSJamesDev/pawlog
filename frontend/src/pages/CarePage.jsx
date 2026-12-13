@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import CareTaskForm from '../components/CareTaskForm.jsx';
 import CareTaskList from '../components/CareTaskList.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import '../css/CarePage.css';
 
 async function getJson(url, message) {
@@ -28,6 +29,8 @@ export default function CarePage() {
   const [editingTask, setEditingTask] = useState(null);
   const [formKey, setFormKey] = useState(0);
   const [message, setMessage] = useState('');
+  // The task waiting for the user to confirm the delete
+  const [taskToDelete, setTaskToDelete] = useState(null);
 
   useEffect(() => {
     async function loadAll() {
@@ -106,11 +109,15 @@ export default function CarePage() {
     }
   }
 
-  async function handleDelete(task) {
-    if (!window.confirm(`Delete "${task.title}"?`)) {
-      return;
-    }
+  // Clicking Delete opens the confirm pop-up instead of deleting right away
+  function handleDelete(task) {
+    setTaskToDelete(task);
+  }
 
+  // Runs when the user presses Delete in the pop-up
+  async function confirmDelete() {
+    const task = taskToDelete;
+    setTaskToDelete(null);
     setError('');
 
     try {
@@ -234,6 +241,18 @@ export default function CarePage() {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        open={taskToDelete !== null}
+        title="Delete this task?"
+        message={
+          taskToDelete
+            ? `“${taskToDelete.title}” will be removed from your care tasks. This can’t be undone.`
+            : ''
+        }
+        onConfirm={confirmDelete}
+        onCancel={() => setTaskToDelete(null)}
+      />
     </section>
   );
 }
