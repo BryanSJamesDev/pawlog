@@ -364,3 +364,34 @@ test('validateEntry rejects symptoms not on the list', () => {
   );
   assert.throws(() => validateEntry(validBody({ symptoms: [''] })), Error);
 });
+
+// ---------- future dates ----------
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+test('validateEntry allows today', () => {
+  const today = new Date().toISOString().slice(0, 10);
+  assert.ok(validateEntry(validBody({ date: today })).date instanceof Date);
+});
+
+test('validateEntry allows a past date', () => {
+  const lastWeek = new Date(Date.now() - 7 * DAY_MS);
+  assert.ok(validateEntry(validBody({ date: lastWeek })).date instanceof Date);
+});
+
+test('validateEntry allows a date just ahead in UTC (time zone slack)', () => {
+  const laterToday = new Date(Date.now() + 12 * 60 * 60 * 1000);
+  assert.ok(validateEntry(validBody({ date: laterToday })).date instanceof Date);
+});
+
+test('validateEntry rejects a date a few days in the future', () => {
+  const inThreeDays = new Date(Date.now() + 3 * DAY_MS);
+  assert.throws(() => validateEntry(validBody({ date: inThreeDays })), /future/);
+});
+
+test('validateEntry rejects a date far in the future', () => {
+  assert.throws(
+    () => validateEntry(validBody({ date: '2099-01-01' })),
+    /future/,
+  );
+});
