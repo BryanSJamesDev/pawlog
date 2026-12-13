@@ -87,6 +87,9 @@ function CareTaskForm({ pets, initialTask, onSave, onCancel }) {
           <input
             type="date"
             value={dueDate}
+            min={
+              initialTask ? undefined : new Date().toLocaleDateString('en-CA')
+            }
             onChange={(e) => setDueDate(e.target.value)}
             required
           />
