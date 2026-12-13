@@ -70,6 +70,12 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   const { value, error } = cleanTask(req.body);
   if (error) return res.status(400).json({ error });
+  const cutoff = new Date();
+  cutoff.setUTCHours(0, 0, 0, 0);
+  cutoff.setUTCDate(cutoff.getUTCDate() - 1);
+  if (value.dueDate < cutoff) {
+    return res.status(400).json({ error: 'Due date cannot be in the past' });
+  }
   const task = await createTask(req.user._id.toString(), value);
   res.status(201).json(task);
 });
