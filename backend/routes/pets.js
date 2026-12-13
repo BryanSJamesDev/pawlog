@@ -32,6 +32,10 @@ function cleanPet(body) {
     errors.push('birthDate is not valid');
   }
 
+  if (birthDate && birthDate > new Date()) {
+    errors.push('birthDate cannot be in the future');
+  }
+
   const pet = {
     name,
     species,

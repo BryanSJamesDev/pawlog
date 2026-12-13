@@ -69,6 +69,7 @@ function PetForm({ initialPet, onSave, onCancel }) {
           <input
             type="date"
             value={birthDate}
+            max={new Date().toLocaleDateString('en-CA')}
             onChange={(e) => setBirthDate(e.target.value)}
           />
         </label>
