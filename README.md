@@ -27,7 +27,7 @@ Includes the project description, user personas, user stories, and design mockup
 
 ## Screenshot
 
-![PawLog Alerts page showing a flagged entry and model accuracy](images/alerts.png)
+![PawLog Health Alerts page after retraining, with a Needs attention card for Jake that shows the vet's phone number](images/alerts.png)
 
 ## Live Site
 
@@ -36,13 +36,44 @@ Includes the project description, user personas, user stories, and design mockup
 ## YouTube Link
 
 Please see our walk-through of our website at the following YouTube Link:
-[YouTube](https://www.youtube.com/watch?v=oe3iXFpLbGs)
+[YouTube](NEW_VIDEO_LINK)
+
+## What's New in the Final Project
+
+For the final project, we iterated on PawLog with usability, accessibility, and design in mind.
+
+### Usability study
+
+We watched first-time users try the live app and fixed what slowed them down. [Read the usability report](USABILITY_REPORT_LINK).
+
+Changes we made from the study:
+
+- **Pet dropdown on Log Today:** pick a saved pet instead of typing the name; the species fills in for you
+- **More symptoms:** sneezing, limping, and itching, plus an "Other symptoms" box for anything not listed
+- **Clearer forms:** required fields are marked, every error shows at once, and future dates are blocked
+- **Retraining that reports back:** after retraining, each pet gets a card with its chance before and after, what stood out, and a next step, plus a tap-to-call link to the pet's vet
+- **Styled delete dialog:** one shared `<dialog>` replaces the browser's confirm popup on History, Pets, and Care
+- **Easier start:** How to Use begins with adding a pet, and Log Today shows a hint if you have none
+
+### Accessibility
+
+- 100 on Lighthouse accessibility, desktop and mobile
+- Text colors darkened to pass contrast (at least 4.5:1)
+- Buttons and nav links are at least 40px tall, and the nav wraps on small screens
+- The whole app works with just the keyboard, using real buttons and semantic HTML (one `header`, `nav`, `main`, and `h1` per page)
+
+### Fonts and colors
+
+- **Poppins** for headings: round and friendly, so a health app feels warm
+- **Inter** for body text, forms, and tables: made for screens and easy to read small
+- **Palette:** navy `#1e3a8a` (brand), blue `#1d6fa8` (links and highlights), red `#c0272d` (needs attention and delete), amber `#b45309` (warning), green `#1f7a52` (healthy), gray `#4b5563` (muted text)
 
 ## Features
 
-- **Daily health log:** create, edit, delete, and filter entries by pet, date range, and symptom
-- **ML health alerts:** each entry gets a probability that it needs attention; owners mark alerts as a real problem or a false alarm, and the model retrains on that feedback
-- **Pet profiles:** name, species, breed, birth date, weight, and vet info
+- **Daily health log:** pick a saved pet, log food, water, exercise, weight, 8 symptoms, and an optional "Other symptoms" note
+- **Health history:** edit, delete, and filter entries by pet, date range, and symptom
+- **ML health alerts:** each entry gets a probability that it needs attention; owners mark alerts as a real problem or a false alarm, and retraining shows what changed for each pet with a next step
+- **Pet profiles:** name, species, breed, birth date, weight, and vet name and phone
 - **Care schedule:** meds, vaccines, and vet visits with repeat schedules and an upcoming/overdue dashboard
 - **Accounts:** register and log in with Passport; each user only sees their own pets and entries
 
@@ -50,16 +81,18 @@ Please see our walk-through of our website at the following YouTube Link:
 
 A logistic regression model written from scratch in JavaScript and trained with gradient descent. No ML library is used.
 
-- **Features (10 per entry):** how far food, water, activity, and weight are from the pet's normal (its last 14 entries), five symptom flags, and the number of low-food days in a row
+- **Features (13 per entry):** how far food, water, activity, and weight are from the pet's normal (its last 14 entries), eight symptom flags, and the number of low-food days in a row
 - **Training data:** 1,500 labeled synthetic entries (50 pets × 30 days) with sick spells and 5% label noise
-- **Results:** 95.3% accuracy on a 20% test split the model never saw during training
+- **Owner feedback:** "real problem" and "false alarm" answers count 10 times as much when retraining, and stay out of the test set so the score stays honest
+- **Results:** about 93% accuracy on a 20% test split the model never saw during training (the split uses a fixed seed, so the score stays steady between retrains)
 
 ## Tech Stack
 
-- **Frontend:** React (hooks), React Router, Fetch API
+- **Frontend:** React (hooks), React Router, Fetch API, PropTypes
 - **Backend:** Node.js, Express
 - **Database:** MongoDB (native Node.js driver)
 - **Authentication:** Passport (passport-local), express-session, bcrypt
+- **Quality:** ESLint, Prettier, Node's built-in test runner, Lighthouse
 
 ## Instructions to Build
 

@@ -13,7 +13,7 @@ const STEPS = [
   {
     title: 'Log your pet\u2019s day',
     items: [
-      'Open Log Today and fill in your pet\u2019s name, species, and the date. The box at the top shows which day you\u2019re logging for.',
+      'Open Log Today, pick your pet from the list, and choose the date. The species fills in for you, and the box at the top shows which day you\u2019re logging for.',
       'Add how much food and water they had, their exercise in minutes, and their weight. Fields marked * are required.',
       'Tick any symptoms you noticed, like vomiting, coughing, sneezing, limping, or itching, then press Save.',
       'Noticed something that isn\u2019t listed? Type it in the Other symptoms box. It\u2019s saved with the entry for you and your vet.',
