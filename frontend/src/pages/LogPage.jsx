@@ -51,8 +51,8 @@ export default function LogPage() {
 
       {!hasPets && (
         <p className="log-hint">
-          New here? <Link to="/pets">Add your pet on the Pets page</Link>{' '}
-          first, so their vet info is saved for alerts.
+          New here? <Link to="/pets">Add your pet on the Pets page</Link> first,
+          so their vet info is saved for alerts.
         </p>
       )}
 

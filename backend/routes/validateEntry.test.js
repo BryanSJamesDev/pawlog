@@ -381,12 +381,17 @@ test('validateEntry allows a past date', () => {
 
 test('validateEntry allows a date just ahead in UTC (time zone slack)', () => {
   const laterToday = new Date(Date.now() + 12 * 60 * 60 * 1000);
-  assert.ok(validateEntry(validBody({ date: laterToday })).date instanceof Date);
+  assert.ok(
+    validateEntry(validBody({ date: laterToday })).date instanceof Date,
+  );
 });
 
 test('validateEntry rejects a date a few days in the future', () => {
   const inThreeDays = new Date(Date.now() + 3 * DAY_MS);
-  assert.throws(() => validateEntry(validBody({ date: inThreeDays })), /future/);
+  assert.throws(
+    () => validateEntry(validBody({ date: inThreeDays })),
+    /future/,
+  );
 });
 
 test('validateEntry rejects a date far in the future', () => {
