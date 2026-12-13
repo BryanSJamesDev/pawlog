@@ -43,6 +43,11 @@ function findProblems(values) {
     }
   }
 
+  // You can't log how your pet is doing on a day that hasn't happened yet
+  if (!problems.date && values.date > todayLocal()) {
+    problems.date = 'Date can’t be in the future';
+  }
+
   return problems;
 }
 
@@ -298,6 +303,7 @@ export default function EntryForm({
             id="date"
             name="date"
             type="date"
+            max={todayLocal()}
             value={values.date}
             onChange={handleChange}
             required
