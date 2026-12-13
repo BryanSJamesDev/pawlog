@@ -15,7 +15,8 @@ const STEPS = [
     items: [
       'Open Log Today and fill in your pet\u2019s name, species, and the date. The box at the top shows which day you\u2019re logging for.',
       'Add how much food and water they had, their exercise in minutes, and their weight. Fields marked * are required.',
-      'Tick any symptoms you noticed, then press Save.',
+      'Tick any symptoms you noticed, like vomiting, coughing, sneezing, limping, or itching, then press Save.',
+      'Noticed something that isn\u2019t listed? Type it in the Other symptoms box. It\u2019s saved with the entry for you and your vet.',
       'Made a mistake? Open Health History to edit or delete an entry, or filter by pet, date range, or symptom to show your vet.',
     ],
   },
@@ -25,7 +26,7 @@ const STEPS = [
       'Health Alerts lists days that look off compared to that pet\u2019s own normal, with what changed and the chance it needs attention.',
       'Press Real problem or False alarm to tell PawLog if it got it right.',
       'Press Retrain with my feedback. PawLog learns from your answers, then shows a card for each pet with its chance before and after, what stood out, and a next step.',
-      'Red means call your vet, yellow means keep an eye on it, and green means your pet looks normal.',
+      'Red means call your vet, yellow means keep an eye on it, and green means your pet looks normal. If you saved your vet\u2019s phone number on the Pets page, it shows right on the card.',
     ],
   },
 ];
