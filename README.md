@@ -44,7 +44,10 @@ For the final project, we iterated on PawLog with usability, accessibility, and 
 
 ### Usability study
 
-We watched first-time users try the live app and fixed what slowed them down. [Read the usability report](USABILITY_REPORT_LINK).
+We watched first-time users try the live app and fixed what slowed them down. Each of us ran sessions with 3 participants.
+
+- [Eleah Burman's Usability Report](https://docs.google.com/document/d/1lQIjUO7Kv8ab0oInLxQ_88cCMhLxGRt8ECFDGeljlDc/edit?usp=sharing)
+- [Bryan James's Usability Report](https://drive.google.com/file/d/1e5BxAXZvefvSlDgNnBzNcelqEr8Bm9YZ/view)
 
 Changes we made from the study:
 
