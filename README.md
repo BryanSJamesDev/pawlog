@@ -36,7 +36,7 @@ Includes the project description, user personas, user stories, and design mockup
 ## YouTube Link
 
 Please see our walk-through of our website at the following YouTube Link:
-[YouTube](NEW_VIDEO_LINK)
+[YouTube](https://www.youtube.com/watch?v=a7bl8pQSmzg)
 
 ## What's New in the Final Project
 
