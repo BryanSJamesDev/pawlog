@@ -59,8 +59,10 @@ export default function PetsPage() {
       });
       const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || 'Could not save the pet');
-      }
+      throw new Error(
+      data.errors?.join(', ') || data.error || 'Could not save the pet',
+    );
+  }
 
       setPets((current) =>
         sortByName(
