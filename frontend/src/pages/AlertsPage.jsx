@@ -95,11 +95,11 @@ export default function AlertsPage({ onToReviewChange }) {
         method: 'POST',
       });
 
-      const data = await response.json();
-      setInsights({ learned: data.learned, pets: data.pets });
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(data.error || 'Could not retrain the model');
-      }
+      throw new Error(data.error || 'Could not retrain the model');
+            }
+      setInsights({ learned: data.learned, pets: data.pets });
 
       setAccuracy(data.accuracy);
       setTrainedOn(data.trainedOn);
